@@ -1,0 +1,86 @@
+==============================================
+  DeviceConnect Simulator — Session Log
+==============================================
+  Protocol : TCP
+  Device   : 0.0.0.0
+  Port     : 9021
+  Mode     : acceptor
+  Date     : 2026-07-10 12:11:58
+==============================================
+
+--- Frame map ---
+[ 1] RX ENQ        CS:—  <ENQ>
+[ 2] TX ACK        CS:—  <ACK>
+[ 3] RX STX...     CS:57  1H|\^&|||07046002^Luminex^3.1|||||||P|LIS2-A2|2019…
+[ 4] TX ACK        CS:—  <ACK>
+[ 5] RX STX...     CS:69  2P|1|practicePatient12345|laboratoryPatient12345
+[ 6] TX ACK        CS:—  <ACK>
+[ 7] RX STX...     CS:8D  3O|1|spec123|1020041972|^^^RSP_IVD ^^|||||||||||||…
+[ 8] TX ACK        CS:—  <ACK>
+[ 9] RX STX...     CS:C9  4R|1|^^^RSP_IVD^Adenovirus^result|Detected|||||F||…
+[10] TX ACK        CS:—  <ACK>
+[11] RX STX...     CS:B4  5R|2|^^^RSP_IVD^Adenovirus^score|0.0|||||F||user9|…
+[12] TX ACK        CS:—  <ACK>
+[13] RX STX...     CS:8B  6R|3|^^^RSP_IVD^Adenovirus^significance|exceptiona…
+[14] TX ACK        CS:—  <ACK>
+[15] RX STX...     CS:A5  7P|2|practicePatient123456|laboratoryPatient12345
+[16] TX ACK        CS:—  <ACK>
+[17] RX STX...     CS:8B  0O|1|spec123|1020041973|^^^RSP_IVD ^^|||||||||||||…
+[18] TX ACK        CS:—  <ACK>
+[19] RX STX...     CS:8B  1R|1|^^^RSP_IVD ^Bordetella holmesii^result|Not De…
+[20] TX ACK        CS:—  <ACK>
+[21] RX STX...     CS:25  2R|2|^^^RSP_IVD ^Bordetella holmesii^score|0.0||||…
+[22] TX ACK        CS:—  <ACK>
+[23] RX STX...     CS:6E  3R|3|^^^RSP_IVD ^Bordetella  holmesii^significance…
+[24] TX ACK        CS:—  <ACK>
+[25] RX STX...     CS:07  4L|1|N
+[26] TX ACK        CS:—  <ACK>
+[27] RX EOT        CS:—  <EOT>
+
+--- Session events ---
+[12:08:36] Listening on 0.0.0.0:9021 (TCP acceptor)...
+[12:08:54] Incoming TCP connection from 127.0.0.1:58822
+[12:08:54] TCP read loop started.
+[12:08:54] Read: ENQ
+[12:08:54] ACK pending for ENQ. Click Send ACK to respond.
+[12:09:06] Write: ACK
+[12:09:06] Read: STX...
+[12:09:06] ACK pending for received frame. Click Send ACK to respond.
+[12:09:18] Write: ACK
+[12:09:18] Read: STX...
+[12:09:18] ACK pending for received frame. Click Send ACK to respond.
+[12:09:30] Write: ACK
+[12:09:30] Read: STX...
+[12:09:30] ACK pending for received frame. Click Send ACK to respond.
+[12:09:42] Write: ACK
+[12:09:42] Read: STX...
+[12:09:42] ACK pending for received frame. Click Send ACK to respond.
+[12:09:54] Write: ACK
+[12:09:54] Read: STX...
+[12:09:54] ACK pending for received frame. Click Send ACK to respond.
+[12:09:58] Write: ACK
+[12:09:58] Read: STX...
+[12:09:58] ACK pending for received frame. Click Send ACK to respond.
+[12:10:00] Write: ACK
+[12:10:00] Read: STX...
+[12:10:00] ACK pending for received frame. Click Send ACK to respond.
+[12:10:02] Write: ACK
+[12:10:02] Read: STX...
+[12:10:02] ACK pending for received frame. Click Send ACK to respond.
+[12:10:06] Write: ACK
+[12:10:06] Read: STX...
+[12:10:06] ACK pending for received frame. Click Send ACK to respond.
+[12:10:07] Write: ACK
+[12:10:08] Read: STX...
+[12:10:08] ACK pending for received frame. Click Send ACK to respond.
+[12:10:09] Write: ACK
+[12:10:09] Read: STX...
+[12:10:09] ACK pending for received frame. Click Send ACK to respond.
+[12:10:21] Write: ACK
+[12:10:21] Read: STX...
+[12:10:21] ACK pending for received frame. Click Send ACK to respond.
+[12:10:23] Write: ACK
+[12:10:23] Read: EOT
+[12:10:23] ASTM session ended at EOT.
+[12:10:23] Remote connection closed.
+[12:10:23] TCP connection closed.
