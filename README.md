@@ -2,6 +2,8 @@
 
 A desktop simulator for ASTM E1394 (LIS) protocol communication with medical lab devices.
 
+Full documentation: [DeviceConnect Simulator User Guide](docs/DeviceConnect_Simulator_User_Guide.md)
+
 ---
 
 ## Features
