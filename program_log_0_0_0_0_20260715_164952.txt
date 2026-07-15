@@ -1,0 +1,35 @@
+==============================================
+  DeviceConnect Simulator — Program Log
+==============================================
+  Protocol : TCP
+  Device   : 0.0.0.0
+  Port     : 9026
+  Mode     : acceptor
+  Date     : 2026-07-15 16:49:57
+==============================================
+
+--- Program events and full payloads ---
+[16:45:08] Listening on 0.0.0.0:9026 (TCP acceptor)...
+[16:45:09] Incoming TCP connection from 127.0.0.1:61811
+[16:45:09] TCP read loop started.
+[16:45:51] [1] RX DATA  SIEM_ATELLICA Create Rule Evaluator for Device Id: 6b0e87676db65e83 -7c349fb7 19f3cd0a9c2
+[16:45:51] Read: DATA
+[16:46:40] [2] TX DATA  SIEM_ATELLICA IO System File Encoding: ANSI_X3.4-1968
+[16:46:40] Write: DATA
+[16:46:57] [3] RX DATA  [2026-07-07 09:44:42:197] [LOG] [ServiceManagerThread - CCMHostService.Raj1.CCMHostRajContainer1_MSOTL_FAC1_CCA_01@MSOTL-1] [com.cerner.edc.ccm.host.drivers.framework.IOThread] tenantKey=c67dc6c2-6191-4b50-b808-acd79b8e875e tenantShortName=MSOTL ibcl_environment=ENG_OKE
+  + Message: SIEM_ATELLICA RECONNECT_DELAY: 0
+[16:46:57] Read: DATA
+[16:47:26] [4] TX DATA  SIEM_ATELLICA KEEP_ALIVE_IND: false
+[16:47:26] Write: DATA
+[16:47:45] [5] RX DATA  [2026-07-07 09:44:42:198] [LOG] [ServiceManagerThread - CCMHostService.Raj1.CCMHostRajContainer1_MSOTL_FAC1_CCA_01@MSOTL-1] 
+[16:47:45] Read: DATA
+[16:47:59] [6] TX DATA  SIEM_ATELLICA KEEP_ALIVE_IND: false
+[16:47:59] Write: DATA
+[16:48:00] [7] TX DATA  com.cerner.edc.ccm.host.drivers.framework.IOThread] tenantKey=c67dc6c2-6191-4b50-b808-acd79b8e875e tenantShortName=MSOTL ibcl_environment=ENG_OKE
+[16:48:00] Write: DATA
+[16:49:25] [8] RX DATA  [2026-07-07 09:44:42:198] [LOG] [ServiceManagerThread - CCMHostService.Raj1.CCMHostRajContainer1_MSOTL_FAC1_CCA_01@MSOTL-1] 
+[16:49:25] Read: DATA
+[16:49:37] [9] TX DATA  SIEM_ATELLICA KEEP_ALIVE_IND: false
+[16:49:37] Write: DATA
+[16:49:37] [10] TX DATA  com.cerner.edc.ccm.host.drivers.framework.IOThread] tenantKey=c67dc6c2-6191-4b50-b808-acd79b8e875e tenantShortName=MSOTL ibcl_environment=ENG_OKE
+[16:49:37] Write: DATA

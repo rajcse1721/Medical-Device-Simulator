@@ -7,7 +7,7 @@ from datetime import datetime
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel,
     QPushButton, QTableWidget, QTableWidgetItem, QHeaderView,
-    QTextEdit, QAbstractItemView, QCheckBox
+    QTextEdit, QAbstractItemView, QCheckBox, QComboBox
 )
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor, QFont, QBrush
@@ -47,7 +47,16 @@ class TestTab(QWidget):
 
         header_row = QHBoxLayout()
         header_row.setSpacing(8)
-        header_row.addWidget(QLabel("Command / ASTM records"))
+        self.payload_label = QLabel("Command / payload")
+        header_row.addWidget(self.payload_label)
+        header_row.addWidget(QLabel("Payload"))
+
+        self.payload_combo = QComboBox()
+        self.payload_combo.addItems(["ASTM", "HL7 (MLLP)"])
+        self.payload_combo.setFixedHeight(32)
+        self.payload_combo.setFixedWidth(110)
+        self.payload_combo.currentTextChanged.connect(self._sync_payload_placeholder)
+        header_row.addWidget(self.payload_combo)
         header_row.addStretch()
 
         self.auto_ack_cb = QCheckBox("Auto ACK")
@@ -83,6 +92,7 @@ class TestTab(QWidget):
         self.cmd_input.setMaximumHeight(150)
         self.cmd_input.setFont(QFont("Courier New", 10))
         ctrl_col.addWidget(self.cmd_input)
+        self._sync_payload_placeholder(self.payload_combo.currentText())
 
         root.addLayout(ctrl_col)
 
@@ -152,7 +162,7 @@ class TestTab(QWidget):
         self.table.insertRow(row)
         self.table.setRowHeight(row, 26)
 
-        display_data = data if len(data) <= 50 else data[:50] + "…"
+        display_data = data
 
         dir_bg, dir_fg = DIR_COLORS.get(direction, ("#F1EFE8", "#444441"))
         row_bg, row_fg = STATUS_COLORS.get(status, ("#FFFFFF", "#2C2C2A"))
@@ -168,6 +178,11 @@ class TestTab(QWidget):
 
         for col, (text, align) in enumerate(cells):
             item = QTableWidgetItem(text)
+            # Keep the complete payload for exports even when the grid uses a
+            # shortened preview to remain readable.
+            if col == 3:
+                item.setData(Qt.ItemDataRole.UserRole, data)
+                item.setToolTip(data)
             item.setTextAlignment(align | Qt.AlignmentFlag.AlignVCenter)
             if col == 1:
                 item.setForeground(QBrush(QColor(dir_fg)))
@@ -232,8 +247,21 @@ class TestTab(QWidget):
     def get_command_text(self) -> str:
         return self.cmd_input.toPlainText()
 
+    def get_payload_type(self) -> str:
+        return "hl7" if self.payload_combo.currentText().startswith("HL7") else "astm"
+
     def clear_command_text(self):
         self.cmd_input.clear()
+
+    def _sync_payload_placeholder(self, payload_text: str):
+        if payload_text.startswith("HL7"):
+            self.cmd_input.setPlaceholderText(
+                "HL7 v2 message. Use one segment per line, or tokens like <VT> and <CR>."
+            )
+            self.payload_label.setText("Command / HL7 message")
+        else:
+            self.cmd_input.setPlaceholderText("Manual command, or one ASTM record per line for Send Session")
+            self.payload_label.setText("Command / ASTM records")
 
     # ── Reset ────────────────────────────────────────────────────────────────
 
@@ -244,7 +272,7 @@ class TestTab(QWidget):
 
     # ── Download ─────────────────────────────────────────────────────────────
 
-    def build_log_text(self, ip: str, port: int, mode: str, protocol: str = "tcp") -> str:
+    def build_log_text(self, ip: str, port: int, mode: str, protocol: str = "tcp", payload_type: str = "astm") -> str:
         endpoint_label = "Serial" if protocol == "serial" else "Device"
         port_label = "Baud" if protocol == "serial" else "Port"
         lines = [
@@ -252,16 +280,31 @@ class TestTab(QWidget):
             "  DeviceConnect Simulator — Session Log",
             "==============================================",
             f"  Protocol : {protocol.upper()}",
+            f"  Payload  : {payload_type.upper()}",
             f"  {endpoint_label:<8} : {ip}",
             f"  {port_label:<8} : {port}",
             f"  Mode     : {mode}",
             f"  Date     : {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
             "==============================================",
             "",
-            "--- Frame map ---",
+            "--- Received from device (complete payloads) ---",
         ]
+        received = []
+        sent = []
         for row in range(self.table.rowCount()):
             cells = [self.table.item(row, c).text() if self.table.item(row, c) else "" for c in range(6)]
-            lines.append(f"[{cells[0]:>2}] {cells[1]} {cells[2]:<10} CS:{cells[4]}  {cells[3]}")
-        lines += ["", "--- Session events ---"] + self._log_lines + [""]
+            data_item = self.table.item(row, 3)
+            full_data = data_item.data(Qt.ItemDataRole.UserRole) if data_item else ""
+            cells[3] = full_data if full_data is not None else cells[3]
+            entry = [
+                f"[{cells[0]}] {cells[2]}",
+                cells[3],
+                "----------------------------------------------",
+            ]
+            (received if cells[1] == "RX" else sent).extend(entry)
+
+        lines += received or ["No data received from the device."]
+        lines += ["", "--- Sent to device (complete payloads) ---"]
+        lines += sent or ["No data sent to the device."]
+        lines += ["", "--- Connection and status events ---"] + self._log_lines + [""]
         return "\n".join(lines)

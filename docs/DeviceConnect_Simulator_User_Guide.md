@@ -19,7 +19,7 @@ Use it when you want to:
 - Connect to a medical device.
 - Read ENQ, ASTM frames, and EOT.
 - Manually send ACK after checking received data.
-- Send an ASTM session to a device in initiator mode.
+- Send an ASTM or HL7 session to a device in initiator mode.
 - Download session logs.
 - Clear logs for a new session.
 
@@ -55,7 +55,7 @@ Device -> ACK
 Simulator -> EOT
 ```
 
-Use `Send Session` for this mode.
+Use `Send Session` for ASTM or HL7 payloads in this mode.
 
 ### Acceptor
 
@@ -157,8 +157,9 @@ Use this when the simulator must connect to a device and send data first.
 3. Set `Protocol mode` to `TCP`.
 4. Enter the device IP and port.
 5. Click `Connect`.
-6. Paste ASTM record lines in the command box, or leave it empty to use the built-in sample.
-7. Click `Send Session`.
+6. Select payload type as `ASTM`.
+7. Paste ASTM record lines in the command box, or leave it empty to use the built-in sample.
+8. Click `Send Session`.
 
 The simulator sends:
 
@@ -209,7 +210,65 @@ The simulator automatically wraps each line as:
 STX + record + CR + ETX + checksum + CR + LF
 ```
 
-## 8. Checksum Behavior
+## 8. HL7 MLLP Send Session
+
+Use this when the simulator must send an HL7 v2 message as an initiator.
+
+1. Open `DeviceConnect_Simulator.exe`.
+2. Set `Mode` to `Initiator (client)`.
+3. Set `Protocol mode` to `TCP`.
+4. Enter the receiver IP and port.
+5. Click `Connect`.
+6. Select payload type as `HL7 (MLLP)`.
+7. Paste one HL7 segment per line, or paste tokenized text using `<VT>`, `<CR>`, and optional `<FS>`.
+8. Click `Send Session`.
+
+The simulator sends:
+
+```text
+VT + HL7 message + FS + CR
+```
+
+Where:
+
+- `VT` is `0x0B`
+- HL7 segments are separated by carriage return `CR`
+- `FS` is `0x1C`
+- final `CR` is `0x0D`
+
+The simulator then waits for an HL7 ACK message. Positive ACK codes are:
+
+- `MSA|AA`
+- `MSA|CA`
+
+Example HL7 payload:
+
+```text
+MSH|^~\&|GE.CARESCAPE|MMS|||20260619103100||ORU^R01|20260619103100-459|P|2.3||||||UNICODE UTF-8
+PID|||999999999^^^A^MR||U
+PV1||E|STA_ENDOR12
+OBR|1||||||20260619103100
+OBX|1|ST|HR||54|/min|||||R
+OBX|2|ST|CO2-EX||0|mm(hg)|||||R
+OBX|3|ST|CO2-IN||0|mm(hg)|||||R
+OBX|4|ST|CO2-RR||0|breaths/min|||||R
+OBX|5|ST|O2-EX||20.8|%|||||R
+OBX|6|ST|O2-IN||20.8|%|||||R
+OBX|7|ST|SPO2-R||54|/min|||||R
+OBX|8|ST|SPO2-%||100|%|||||R
+```
+
+Tokenized HL7 input is also accepted:
+
+```text
+<VT>MSH|^~\&|GE.CARESCAPE|MMS|||20260618093200||ORU^R01|20260618093200-500|P|2.3||||||UNICODE UTF-8<CR>PID|||999999999^^^A^MR||U<CR>PV1||E|STA_ENDOR13<CR>OBR|1||||||20260618093200<CR>OBX|1|ST|HR||61|/min|||||R<CR>
+```
+
+When tokenized text is used, the simulator converts `<CR>` to HL7 segment separators and treats `<VT>` or `<FS>` as readable framing notation. The transmitted bytes still use real MLLP framing.
+
+Leave the command box empty to send the built-in HL7 sample.
+
+## 9. Checksum Behavior
 
 ### When sending
 
@@ -249,7 +308,9 @@ Calculated checksum:
 
 The simulator displays the checksum sent by the device in the frame table. The current app reads and shows the checksum. It does not reject a bad checksum automatically.
 
-## 9. Logs
+HL7 MLLP messages do not use ASTM checksums. The simulator sends the HL7 message with MLLP framing and waits for an HL7 ACK message.
+
+## 10. Logs
 
 ### Session Log
 
@@ -298,7 +359,7 @@ Use it to inspect ASTM handshake flow.
 
 `Clear logs` clears the frame table and test log for a new session. Use it after downloading logs if you want a clean screen.
 
-## 10. Testing Acceptor Mode With Dummy Device
+## 11. Testing Acceptor Mode With Dummy Device
 
 ### Simulator
 
@@ -327,7 +388,7 @@ In DeviceConnect Simulator:
 5. Repeat until `Read: EOT`.
 6. Do not send ACK after EOT.
 
-## 11. Common Errors
+## 12. Common Errors
 
 ### WinError 10049
 
@@ -361,6 +422,26 @@ Fix:
 
 Click `Send ACK` in DeviceConnect Simulator, or enable `Auto ACK` before starting the test.
 
+### HL7 Send Session Times Out Waiting For ACK
+
+Cause:
+
+The receiver did not return an HL7 ACK message.
+
+Expected ACK format:
+
+```text
+VT
+MSH|...
+MSA|AA|...
+FS
+CR
+```
+
+Fix:
+
+Confirm the receiving system is configured for HL7 MLLP ACKs and that the network port is correct.
+
 ### Device Cannot Connect
 
 Check:
@@ -372,7 +453,7 @@ Check:
 - Windows Firewall allows inbound connection.
 - Another process is not already using the same port.
 
-## 12. Build Commands
+## 13. Build Commands
 
 From the `astm_simulator` folder:
 
@@ -387,4 +468,3 @@ Output files:
 dist/DeviceConnect_Simulator.exe
 dist/DeviceConnect_Dummy_Device.exe
 ```
-

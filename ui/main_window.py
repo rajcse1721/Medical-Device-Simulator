@@ -10,12 +10,16 @@ from PyQt6.QtWidgets import (
     QLabel,
     QMainWindow,
     QMessageBox,
+    QPushButton,
+    QHBoxLayout,
+    QStackedWidget,
     QVBoxLayout,
     QWidget,
 )
 
 from ui.config_tab import ConfigTab
 from ui.test_tab import TestTab
+from ui.program_tab import ProgramTab
 from core.tcp_client import TcpWorker, ConnectThread, ReadThread, SendSessionThread
 
 
@@ -116,6 +120,38 @@ QPushButton#dangerBtn {
 QPushButton#dangerBtn:hover {
     background: #B91C1C;
 }
+QPushButton#viewSelector {
+    background: #FFFFFF;
+    border: 1px solid #B7C2D0;
+    border-radius: 5px;
+    font-weight: 600;
+    min-width: 92px;
+}
+QPushButton#viewSelector:checked {
+    background: #2563EB;
+    border-color: #2563EB;
+    color: #FFFFFF;
+}
+QPushButton#operationBtn:checked {
+    background: #DBEAFE;
+    border-color: #2563EB;
+    color: #1D4ED8;
+    font-weight: bold;
+}
+QFrame#workflowFrame {
+    background: #F8FAFC;
+    border: 1px solid #D7DEE8;
+    border-radius: 5px;
+}
+QFrame#workflowStep {
+    background: #FFFFFF;
+    border: 1px solid #E0E6EE;
+    border-radius: 4px;
+}
+QLabel#stepNumber { color: #FFFFFF; background: #64748B; border-radius: 11px; font-weight: bold; }
+QLabel#writeTag { color: #1D4ED8; font-weight: bold; }
+QLabel#readTag { color: #047857; font-weight: bold; }
+QLabel#emptyWorkflow { color: #8A94A3; }
 QCheckBox {
     color: #4B5563;
     font-size: 12px;
@@ -229,13 +265,14 @@ class MainWindow(QMainWindow):
 
         self.config_tab = ConfigTab()
         self.test_tab = TestTab()
+        self.program_tab = ProgramTab()
 
         config_section = self._build_section("Config", self.config_tab)
         config_section.setMaximumHeight(300)
-        test_section = self._build_section("Test", self.test_tab)
+        work_section = self._build_work_section()
 
         layout.addWidget(config_section, 0)
-        layout.addWidget(test_section, 1)
+        layout.addWidget(work_section, 1)
 
         self.setCentralWidget(root)
 
@@ -255,6 +292,38 @@ class MainWindow(QMainWindow):
 
         return section
 
+    def _build_work_section(self):
+        section = QFrame()
+        section.setObjectName("sectionFrame")
+        layout = QVBoxLayout(section)
+        layout.setContentsMargins(12, 10, 12, 12)
+        layout.setSpacing(10)
+
+        selector = QHBoxLayout()
+        selector.setSpacing(8)
+        self.program_selector = QPushButton("Program")
+        self.test_selector = QPushButton("Test")
+        for button in (self.program_selector, self.test_selector):
+            button.setObjectName("viewSelector")
+            button.setCheckable(True)
+            selector.addWidget(button)
+        selector.addStretch()
+        layout.addLayout(selector)
+
+        self.work_stack = QStackedWidget()
+        self.work_stack.addWidget(self.program_tab)
+        self.work_stack.addWidget(self.test_tab)
+        layout.addWidget(self.work_stack, 1)
+        self.program_selector.setChecked(True)
+        self.program_selector.clicked.connect(lambda: self._set_work_view(0))
+        self.test_selector.clicked.connect(lambda: self._set_work_view(1))
+        return section
+
+    def _set_work_view(self, index: int):
+        self.work_stack.setCurrentIndex(index)
+        self.program_selector.setChecked(index == 0)
+        self.test_selector.setChecked(index == 1)
+
     def _wire_signals(self):
         self.config_tab.conn_btn.clicked.connect(self._on_connect_toggle)
 
@@ -263,6 +332,7 @@ class MainWindow(QMainWindow):
         self._worker.error.connect(self._on_error)
         self._worker.log.connect(self.config_tab.add_log)
         self._worker.log.connect(self.test_tab.add_log)
+        self._worker.log.connect(self.program_tab.add_log)
         self._worker.frame_row.connect(self._on_frame_row)
         self._worker.frame_update.connect(self.test_tab.update_frame_row)
 
@@ -271,6 +341,8 @@ class MainWindow(QMainWindow):
         self.test_tab.ack_btn.clicked.connect(self._on_send_ack)
         self.test_tab.dl_btn.clicked.connect(self._on_download_logs)
         self.test_tab.auto_ack_cb.toggled.connect(self._worker.set_auto_ack)
+        self.program_tab.send_requested.connect(self._on_send_program)
+        self.program_tab.download_requested.connect(self._on_download_program_logs)
 
     def _on_connect_toggle(self):
         if self._connected:
@@ -297,6 +369,7 @@ class MainWindow(QMainWindow):
         self._connected = True
         self.config_tab.set_connected(text)
         self.test_tab.set_connected(True)
+        self.program_tab.set_connected(True)
         self._start_read_thread()
         self.config_tab.add_log("Ready to read medical device data.", "ok")
 
@@ -304,12 +377,14 @@ class MainWindow(QMainWindow):
         self._connected = False
         self.config_tab.set_disconnected()
         self.test_tab.set_connected(False)
+        self.program_tab.set_connected(False)
         self.test_tab.set_session_sending(False)
 
     def _on_error(self, msg: str):
         self._connected = False
         self.config_tab.set_error(msg)
         self.test_tab.set_connected(False)
+        self.program_tab.set_connected(False)
         self.test_tab.set_session_sending(False)
 
     def _start_read_thread(self):
@@ -340,7 +415,11 @@ class MainWindow(QMainWindow):
             return
 
         self.test_tab.set_session_sending(True)
-        self._send_thread = SendSessionThread(self._worker, self.test_tab.get_command_text())
+        self._send_thread = SendSessionThread(
+            self._worker,
+            self.test_tab.get_command_text(),
+            self.test_tab.get_payload_type(),
+        )
         self._send_thread.finished.connect(self._on_send_session_finished)
         self._send_thread.start()
 
@@ -350,21 +429,49 @@ class MainWindow(QMainWindow):
     def _on_send_ack(self):
         self._worker.send_ack()
 
+    def _on_send_program(self, steps):
+        """Run write entries immediately; incoming data remains handled by the read worker."""
+        for step in steps:
+            if step["type"] == "write":
+                self._worker.send_command(step["command"])
+                self.config_tab.add_log(f"Program write: {step['command']}", "info")
+            else:
+                self.config_tab.add_log(
+                    f"Program read: waiting for device data (timeout: {step['timeout']} sec)", "info"
+                )
+
+    def _on_download_program_logs(self):
+        ip = self.config_tab.get_ip()
+        default_name = f"program_log_{ip.replace('.', '_')}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
+        path, _ = QFileDialog.getSaveFileName(
+            self, "Save program log", default_name, "Text files (*.txt)"
+        )
+        if path:
+            content = self.program_tab.build_log_text(
+                ip, self.config_tab.get_port(), self.config_tab.get_mode(),
+                self.config_tab.get_protocol(),
+            )
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(content)
+            self.program_tab.add_log(f"Log saved: {path}", "ok")
+
     def _on_frame_row(self, seq, direction, ctrl, data, cs, resp, status):
         self.test_tab.add_frame_row(seq, direction, ctrl, data, cs, resp, status)
+        self.program_tab.add_frame_row(seq, direction, ctrl, data, cs, resp, status)
 
     def _on_download_logs(self):
         ip = self.config_tab.get_ip()
         port = self.config_tab.get_port()
         mode = self.config_tab.get_mode()
         protocol = self.config_tab.get_protocol()
+        payload_type = self.test_tab.get_payload_type()
 
         default_name = f"astm_log_{ip.replace('.','_')}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
         path, _ = QFileDialog.getSaveFileName(
             self, "Save session log", default_name, "Text files (*.txt)"
         )
         if path:
-            content = self.test_tab.build_log_text(ip, port, mode, protocol)
+            content = self.test_tab.build_log_text(ip, port, mode, protocol, payload_type)
             with open(path, "w", encoding="utf-8") as f:
                 f.write(content)
             self.test_tab.add_log(f"Log saved: {path}", "ok")

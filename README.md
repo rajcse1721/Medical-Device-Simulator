@@ -17,6 +17,7 @@ Full documentation: [DeviceConnect Simulator User Guide](docs/DeviceConnect_Simu
 - Optional Auto ACK toggle
 - Manual command send and Send ACK controls
 - Initiator Send Session flow: ENQ -> wait ACK -> ASTM frames -> wait ACK -> EOT
+- Initiator HL7 MLLP payload support
 
 ---
 
@@ -83,6 +84,12 @@ astm_simulator/
 - Leave the command box empty to send the built-in sample session
 - Or enter one ASTM record per line, without STX/ETX/checksum
 - The app wraps each record as `STX + record + CR + ETX + CS + CR + LF`
+
+### HL7 Send Session input
+- Select **Payload** as **HL7 (MLLP)**
+- Paste one HL7 segment per line, or paste tokenized text using `<VT>`, `<CR>`, and optional `<FS>`
+- The app wraps the message as `VT + HL7 message + FS + CR`
+- The app waits for an HL7 ACK message with `MSA|AA` or `MSA|CA`
 
 ### Dummy device sender
 Run the dummy sender:

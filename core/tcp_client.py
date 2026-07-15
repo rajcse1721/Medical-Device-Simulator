@@ -20,6 +20,16 @@ from urllib import request
 from PyQt6.QtCore import QObject, QThread, pyqtSignal
 
 from core.astm import ACK, CR, ENQ, EOT, ETX, LF, NAK, STX, build_frame, frame_checksum
+from core.hl7 import (
+    MLLP_END,
+    MLLP_START,
+    build_mllp_message,
+    decode_mllp_message,
+    hl7_ack_code,
+    is_negative_ack,
+    is_positive_ack,
+    normalize_hl7_message,
+)
 
 
 CTRL_NAMES = {
@@ -73,6 +83,8 @@ class TcpWorker(QObject):
         self._ack_condition = threading.Condition()
         self._pending_response = None
         self._rx_frame = bytearray()
+        self._hl7_rx_frame = bytearray()
+        self._raw_rx_buffer = bytearray()
         self._protocol = "tcp"
         self._mode = "initiator"
         self._endpoint = ""
@@ -96,6 +108,8 @@ class TcpWorker(QObject):
         self._udp_peer = None
         self._rest_url = None
         self._rx_frame = bytearray()
+        self._hl7_rx_frame = bytearray()
+        self._raw_rx_buffer = bytearray()
 
         try:
             if self._protocol == "tcp":
@@ -233,6 +247,9 @@ class TcpWorker(QObject):
 
                 self._handle_incoming(data)
             except socket.timeout:
+                # TCP is a stream: wait for a quiet interval so one raw
+                # sendall() payload is logged as a complete DATA entry.
+                self._flush_raw_data()
                 continue
             except OSError:
                 if self._running:
@@ -276,16 +293,28 @@ class TcpWorker(QObject):
         for byte in data:
             value = bytes([byte])
 
+            if self._hl7_rx_frame:
+                self._hl7_rx_frame.append(byte)
+                self._try_complete_hl7_message()
+                continue
+
             if self._rx_frame:
                 self._rx_frame.append(byte)
                 self._try_complete_frame()
                 continue
 
+            if value == MLLP_START:
+                self._flush_raw_data()
+                self._hl7_rx_frame = bytearray(value)
+                continue
+
             if value == STX:
+                self._flush_raw_data()
                 self._rx_frame = bytearray(value)
                 continue
 
             if value in CTRL_NAMES:
+                self._flush_raw_data()
                 label = CTRL_NAMES[value]
                 self._record_read(label, f"<{label}>")
                 if value in (ACK, NAK):
@@ -300,10 +329,14 @@ class TcpWorker(QObject):
                     self.log.emit("ASTM session ended at EOT.", "ok")
                 continue
 
-            if value in (CR, LF):
-                continue
+            self._raw_rx_buffer.append(byte)
 
-            self._record_read("DATA", value.hex(" ").upper(), status="warn")
+    def _flush_raw_data(self):
+        if not self._raw_rx_buffer:
+            return
+        text = self._raw_rx_buffer.decode("utf-8", errors="replace")
+        self._raw_rx_buffer.clear()
+        self._record_read("DATA", text, status="ok")
 
     def _try_complete_frame(self):
         etx_idx = self._rx_frame.find(ETX)
@@ -326,13 +359,34 @@ class TcpWorker(QObject):
         else:
             self.log.emit("ACK pending for received frame. Click Send ACK to respond.", "warn")
 
+    def _try_complete_hl7_message(self):
+        end_idx = self._hl7_rx_frame.find(MLLP_END)
+        if end_idx == -1 or len(self._hl7_rx_frame) < end_idx + 2:
+            return
+
+        frame = bytes(self._hl7_rx_frame[:end_idx + 2])
+        self._hl7_rx_frame = bytearray()
+
+        message = decode_mllp_message(frame)
+        ack_code = hl7_ack_code(message)
+        if ack_code:
+            status = "ok" if is_positive_ack(ack_code) else "err"
+            self._record_read("HL7 ACK", message, status=status)
+            self.log.emit(f"HL7 ACK code: {ack_code}", status)
+            if is_positive_ack(ack_code):
+                self._notify_response("HL7-ACK")
+            elif is_negative_ack(ack_code):
+                self._notify_response("HL7-NAK")
+            return
+
+        self._record_read("HL7", message, status="ok")
+
     def _next_seq(self):
         self._seq += 1
         return self._seq
 
     def _record_read(self, ctrl: str, data: str, cs: str = "", status: str = "ok"):
         self.frame_row.emit(self._next_seq(), "RX", ctrl, data, cs, "received", status)
-        self.log.emit(f"Read: {ctrl}", status)
 
     def _clear_pending_response(self):
         with self._ack_condition:
@@ -348,6 +402,26 @@ class TcpWorker(QObject):
         with self._ack_condition:
             while self._running:
                 if self._pending_response in ("ACK", "NAK"):
+                    response = self._pending_response
+                    self._pending_response = None
+                    return response
+
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    return None
+                self._ack_condition.wait(remaining)
+
+            return None
+
+    def _wait_for_hl7_ack(self, timeout: float = 10.0):
+        deadline = time.monotonic() + timeout
+        with self._ack_condition:
+            while self._running:
+                if self._pending_response in ("HL7-ACK", "ACK"):
+                    response = self._pending_response
+                    self._pending_response = None
+                    return response
+                if self._pending_response in ("HL7-NAK", "NAK"):
                     response = self._pending_response
                     self._pending_response = None
                     return response
@@ -407,6 +481,36 @@ class TcpWorker(QObject):
         return b"".join(payloads)
 
     # --------------------------------------------------------------- manual TX
+    def send_hl7_message(self, message_text: str, timeout: float = 10.0):
+        if not self._can_send_payload():
+            self.log.emit(f"Cannot send HL7: {self._protocol.upper()} is not connected.", "err")
+            return
+
+        if self._mode != "initiator" and self._protocol != "serial":
+            self.log.emit("HL7 Send Session is for Initiator mode. Switch Mode to Initiator (client).", "warn")
+            return
+
+        message = normalize_hl7_message(message_text)
+        payload = build_mllp_message(message)
+        first_segment = message.split("\r", 1)[0]
+
+        self._clear_pending_response()
+        self.log.emit("Starting HL7 MLLP transmit session.", "info")
+        if not self._send_payload(payload, "HL7", first_segment, cs="MLLP"):
+            return
+
+        self.log.emit("Waiting for HL7 ACK...", "info")
+        response = self._wait_for_hl7_ack(timeout)
+        if response in ("HL7-ACK", "ACK"):
+            self.log.emit("HL7 transmit session completed.", "ok")
+            return
+
+        if response in ("HL7-NAK", "NAK"):
+            self.log.emit("HL7 transmit stopped: received negative ACK.", "err")
+            return
+
+        self.log.emit("HL7 transmit stopped: ACK timeout.", "err")
+
     def send_astm_session(self, records_text: str, timeout: float = 10.0):
         if not self._can_send_payload():
             self.log.emit(f"Cannot send session: {self._protocol.upper()} is not connected.", "err")
@@ -536,7 +640,6 @@ class TcpWorker(QObject):
         try:
             self._write_transport(payload)
             self.frame_row.emit(seq, "TX", ctrl, data, cs, "sent", "ok")
-            self.log.emit(f"Write: {ctrl}", "ok" if auto else "info")
             return True
         except Exception as e:
             self.frame_row.emit(seq, "TX", ctrl, data, cs, "ERR", "err")
@@ -815,10 +918,14 @@ class ReadThread(QThread):
 
 
 class SendSessionThread(QThread):
-    def __init__(self, worker, records_text):
+    def __init__(self, worker, payload_text, payload_type="astm"):
         super().__init__()
         self.worker = worker
-        self.records_text = records_text
+        self.payload_text = payload_text
+        self.payload_type = payload_type
 
     def run(self):
-        self.worker.send_astm_session(self.records_text)
+        if self.payload_type == "hl7":
+            self.worker.send_hl7_message(self.payload_text)
+        else:
+            self.worker.send_astm_session(self.payload_text)

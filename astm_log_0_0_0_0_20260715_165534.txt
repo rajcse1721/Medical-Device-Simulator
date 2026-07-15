@@ -1,0 +1,38 @@
+==============================================
+  DeviceConnect Simulator — Session Log
+==============================================
+  Protocol : TCP
+  Payload  : ASTM
+  Device   : 0.0.0.0
+  Port     : 9026
+  Mode     : acceptor
+  Date     : 2026-07-15 16:55:37
+==============================================
+
+--- Frame map ---
+[ 1] RX DATA       CS:—  SIEM_ATELLICA Create Rule Evaluator for Device Id: 6b0e87676db65e83 -7c349fb7 19f3cd0a9c2
+[ 2] TX DATA       CS:—  SIEM_ATELLICA IO System File Encoding: ANSI_X3.4-1968
+[ 3] RX DATA       CS:—  [2026-07-07 09:44:42:197] [LOG] [ServiceManagerThread - CCMHostService.Raj1.CCMHostRajContainer1_MSOTL_FAC1_CCA_01@MSOTL-1] [com.cerner.edc.ccm.host.drivers.framework.IOThread] tenantKey=c67dc6c2-6191-4b50-b808-acd79b8e875e tenantShortName=MSOTL ibcl_environment=ENG_OKE
+  + Message: SIEM_ATELLICA RECONNECT_DELAY: 0
+[ 4] TX DATA       CS:—  SIEM_ATELLICA KEEP_ALIVE_IND: false
+[ 5] RX DATA       CS:—  [2026-07-07 09:44:42:198] [LOG] [ServiceManagerThread - CCMHostService.Raj1.CCMHostRajContainer1_MSOTL_FAC1_CCA_01@MSOTL-1] 
+[ 6] TX DATA       CS:—  SIEM_ATELLICA KEEP_ALIVE_IND: false
+[ 7] TX DATA       CS:—  com.cerner.edc.ccm.host.drivers.framework.IOThread] tenantKey=c67dc6c2-6191-4b50-b808-acd79b8e875e tenantShortName=MSOTL ibcl_environment=ENG_OKE
+[ 8] RX DATA       CS:—  [2026-07-07 09:44:42:198] [LOG] [ServiceManagerThread - CCMHostService.Raj1.CCMHostRajContainer1_MSOTL_FAC1_CCA_01@MSOTL-1] 
+[ 9] TX DATA       CS:—  SIEM_ATELLICA KEEP_ALIVE_IND: false
+[10] TX DATA       CS:—  com.cerner.edc.ccm.host.drivers.framework.IOThread] tenantKey=c67dc6c2-6191-4b50-b808-acd79b8e875e tenantShortName=MSOTL ibcl_environment=ENG_OKE
+
+--- Session events ---
+[16:45:08] Listening on 0.0.0.0:9026 (TCP acceptor)...
+[16:45:09] Incoming TCP connection from 127.0.0.1:61811
+[16:45:09] TCP read loop started.
+[16:45:51] Read: DATA
+[16:46:40] Write: DATA
+[16:46:57] Read: DATA
+[16:47:26] Write: DATA
+[16:47:45] Read: DATA
+[16:47:59] Write: DATA
+[16:48:00] Write: DATA
+[16:49:25] Read: DATA
+[16:49:37] Write: DATA
+[16:49:37] Write: DATA
