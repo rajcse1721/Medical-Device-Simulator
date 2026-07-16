@@ -1,0 +1,57 @@
+==============================================
+  DeviceConnect Simulator — Program Log
+==============================================
+  Protocol : TCP
+  Device   : 0.0.0.0
+  Port     : 9021
+  Mode     : acceptor
+  Date     : 2026-07-15 17:19:18
+==============================================
+
+--- Received from device (complete payloads) ---
+[1] DATA
+SDFWQRBG HJTKL̥HERWQS	AZDummy data from DeviceConnect Dummy Device
+----------------------------------------------
+[3] DATA
+SDFWQRBG HJTKL̥HERWQS	AZDummy data from DeviceConnect Dummy DeviceFDBNRTYESG BSD
+----------------------------------------------
+[5] DATA
+SDFWQRBG HJTKL̥HERWQS	AZDummy data from DeviceConne
+ct Dummy DeviceFDBNRTYESG BSD
+----------------------------------------------
+[7] DATA
+SDFWQRBG HJTKL̥HERWQS	AZDummy data from DeviceConne
+ct Dummy DeviceF
+DBNRTYESG BSD
+----------------------------------------------
+[10] DATA
+SDFWQRBG HJTKL̥HERWQS	AZDummy data from DeviceConne
+ct Dummy DeviceF
+DBNRTY
+ESG BSD
+----------------------------------------------
+
+--- Sent to device (complete payloads) ---
+[2] DATA
+BSGR TDHJFFṀDSYRANZTA
+----------------------------------------------
+[4] DATA
+GAFNGRW HTEDM WETS
+----------------------------------------------
+[6] DATA
+123456778900-
+----------------------------------------------
+[8] DATA
+123456778900-
+----------------------------------------------
+[9] DATA
+XZDVSASDR
+----------------------------------------------
+[11] DATA
+QSFBN HGFDSA
+----------------------------------------------
+
+--- Connection and status events ---
+[17:18:07] Listening on 0.0.0.0:9021 (TCP acceptor)...
+[17:18:16] Incoming TCP connection from 127.0.0.1:65391
+[17:18:16] TCP read loop started.

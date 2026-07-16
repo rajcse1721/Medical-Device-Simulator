@@ -1,0 +1,70 @@
+713 INFO: PyInstaller: 6.21.0, contrib hooks: 2026.6
+715 INFO: Python: 3.14.3
+991 INFO: Platform: Windows-11-10.0.26200-SP0
+996 INFO: Python environment: C:\Users\Rajesh Singh\AppData\Local\Programs\Python\Python314
+1007 INFO: Module search paths (PYTHONPATH):
+['C:\\Drivers_Code_Base\\medical-device-simulator\\astm_simulator',
+ 'C:\\Users\\Rajesh '
+ 'Singh\\AppData\\Local\\Programs\\Python\\Python314\\python314.zip',
+ 'C:\\Users\\Rajesh Singh\\AppData\\Local\\Programs\\Python\\Python314\\DLLs',
+ 'C:\\Users\\Rajesh Singh\\AppData\\Local\\Programs\\Python\\Python314\\Lib',
+ 'C:\\Users\\Rajesh Singh\\AppData\\Local\\Programs\\Python\\Python314',
+ 'C:\\Users\\Rajesh Singh\\AppData\\Roaming\\Python\\Python314\\site-packages',
+ 'C:\\Users\\Rajesh '
+ 'Singh\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\site-packages',
+ 'C:\\Drivers_Code_Base\\medical-device-simulator\\astm_simulator']
+2815 INFO: checking Analysis
+2838 INFO: Building because C:\Drivers_Code_Base\medical-device-simulator\astm_simulator\dummy_device_sender.py changed
+2840 INFO: Looking for Python shared library...
+2841 INFO: Using Python shared library: C:\Users\Rajesh Singh\AppData\Local\Programs\Python\Python314\python314.dll
+2842 INFO: Running Analysis Analysis-00.toc
+2843 INFO: Target bytecode optimization level: 0
+2845 INFO: Initializing module dependency graph...
+2850 INFO: Initializing module graph hook caches...
+2919 INFO: Analyzing modules for base_library.zip ...
+9377 INFO: Processing standard module hook 'hook-encodings.py' from 'C:\\Users\\Rajesh Singh\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\site-packages\\PyInstaller\\hooks'
+11132 INFO: Processing standard module hook 'hook-math.py' from 'C:\\Users\\Rajesh Singh\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\site-packages\\PyInstaller\\hooks'
+17838 INFO: Processing standard module hook 'hook-difflib.py' from 'C:\\Users\\Rajesh Singh\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\site-packages\\PyInstaller\\hooks'
+17902 INFO: Processing standard module hook 'hook-heapq.py' from 'C:\\Users\\Rajesh Singh\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\site-packages\\PyInstaller\\hooks'
+18419 INFO: Processing standard module hook 'hook-pickle.py' from 'C:\\Users\\Rajesh Singh\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\site-packages\\PyInstaller\\hooks'
+25346 INFO: Caching module dependency graph...
+25447 INFO: Analyzing C:\Drivers_Code_Base\medical-device-simulator\astm_simulator\dummy_device_sender.py
+25516 INFO: Processing standard module hook 'hook-PyQt6.py' from 'C:\\Users\\Rajesh Singh\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\site-packages\\PyInstaller\\hooks'
+29324 INFO: Processing standard module hook 'hook-PyQt6.QtCore.py' from 'C:\\Users\\Rajesh Singh\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\site-packages\\PyInstaller\\hooks'
+40770 INFO: Processing standard module hook 'hook-PyQt6.QtGui.py' from 'C:\\Users\\Rajesh Singh\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\site-packages\\PyInstaller\\hooks'
+81646 INFO: Processing standard module hook 'hook-PyQt6.QtWidgets.py' from 'C:\\Users\\Rajesh Singh\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\site-packages\\PyInstaller\\hooks'
+91029 INFO: Processing module hooks (post-graph stage)...
+91227 INFO: Performing binary vs. data reclassification (114 entries)
+91405 INFO: Looking for ctypes DLLs
+91428 INFO: Analyzing run-time hooks ...
+91434 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'C:\\Users\\Rajesh Singh\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+91446 INFO: Including run-time hook 'pyi_rth_pyqt6.py' from 'C:\\Users\\Rajesh Singh\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+91453 INFO: Processing pre-find-module-path hook 'hook-_pyi_rth_utils.py' from 'C:\\Users\\Rajesh Singh\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\site-packages\\PyInstaller\\hooks\\pre_find_module_path'
+91462 INFO: Processing standard module hook 'hook-_pyi_rth_utils.py' from 'C:\\Users\\Rajesh Singh\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\site-packages\\PyInstaller\\hooks'
+91480 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from 'C:\\Users\\Rajesh Singh\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+91514 INFO: Creating base_library.zip...
+91620 INFO: Looking for dynamic libraries
+92003 INFO: Extra DLL search directories (AddDllDirectory): ['C:\\Users\\Rajesh Singh\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\site-packages\\PyQt6\\Qt6\\bin']
+92005 INFO: Extra DLL search directories (PATH): ['C:\\Users\\Rajesh Singh\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\site-packages\\PyQt6\\Qt6\\bin']
+95520 INFO: Warnings written to C:\Drivers_Code_Base\medical-device-simulator\astm_simulator\build\DeviceConnect_Dummy_Device\warn-DeviceConnect_Dummy_Device.txt
+95567 INFO: Graph cross-reference written to C:\Drivers_Code_Base\medical-device-simulator\astm_simulator\build\DeviceConnect_Dummy_Device\xref-DeviceConnect_Dummy_Device.html
+95671 INFO: checking PYZ
+95678 INFO: Building because toc changed
+95680 INFO: Building PYZ (ZlibArchive) C:\Drivers_Code_Base\medical-device-simulator\astm_simulator\build\DeviceConnect_Dummy_Device\PYZ-00.pyz
+95979 INFO: Building PYZ (ZlibArchive) C:\Drivers_Code_Base\medical-device-simulator\astm_simulator\build\DeviceConnect_Dummy_Device\PYZ-00.pyz completed successfully.
+96013 INFO: checking PKG
+96020 INFO: Building because toc changed
+96021 INFO: Building PKG (CArchive) DeviceConnect_Dummy_Device.pkg
+114064 INFO: Building PKG (CArchive) DeviceConnect_Dummy_Device.pkg completed successfully.
+114090 INFO: Bootloader C:\Users\Rajesh Singh\AppData\Local\Programs\Python\Python314\Lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\runw.exe
+114092 INFO: checking EXE
+114104 INFO: Building because toc changed
+114106 INFO: Building EXE from EXE-00.toc
+114110 INFO: Copying bootloader EXE to C:\Drivers_Code_Base\medical-device-simulator\astm_simulator\dist\DeviceConnect_Dummy_Device.exe
+114624 INFO: Copying icon to EXE
+115204 INFO: Copying 0 resources to EXE
+115209 INFO: Embedding manifest in EXE
+115696 INFO: Appending PKG archive to EXE
+115919 INFO: Fixing EXE headers
+117702 INFO: Building EXE from EXE-00.toc completed successfully.
+117726 INFO: Build complete! The results are available in: C:\Drivers_Code_Base\medical-device-simulator\astm_simulator\dist

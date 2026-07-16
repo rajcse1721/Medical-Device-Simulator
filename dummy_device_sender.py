@@ -12,8 +12,8 @@ import threading
 from PyQt6.QtCore import QDateTime, QThread, pyqtSignal
 from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import (
-    QApplication, QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow,
-    QPushButton, QSpinBox, QTextEdit, QVBoxLayout, QWidget,
+    QApplication, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow,
+    QPushButton, QStackedWidget, QTextEdit, QVBoxLayout, QWidget,
 )
 
 
@@ -41,20 +41,33 @@ class RawConnectionThread(QThread):
     log = pyqtSignal(str, str)
     disconnected = pyqtSignal(str)
 
-    def __init__(self, host: str, port: int):
+    def __init__(self, host: str, port: int, mode: str = "client"):
         super().__init__()
         self.host = host
         self.port = port
+        self.mode = mode
         self._socket = None
+        self._server_socket = None
         self._running = True
         self._send_lock = threading.Lock()
 
     def run(self):
         reason = "Disconnected."
         try:
-            self._socket = socket.create_connection((self.host, self.port), timeout=10)
+            if self.mode == "listener":
+                self._server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                self._server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                self._server_socket.bind((self.host, self.port))
+                self._server_socket.listen(1)
+                self.log.emit(f"Listening on {self.host}:{self.port} for the simulator...", "info")
+                self._socket, address = self._server_socket.accept()
+                self._server_socket.close()
+                self._server_socket = None
+                self.connected.emit(f"Simulator connected from {address[0]}:{address[1]}")
+            else:
+                self._socket = socket.create_connection((self.host, self.port), timeout=10)
+                self.connected.emit(f"Connected to {self.host}:{self.port}")
             self._socket.settimeout(0.25)
-            self.connected.emit(f"Connected to {self.host}:{self.port}")
             self.log.emit("Raw connection ready. ACKs and message validation are disabled.", "ok")
 
             while self._running:
@@ -69,8 +82,9 @@ class RawConnectionThread(QThread):
                 self.received.emit(text)
                 self.log.emit(f"Received {len(data)} byte(s).", "ok")
         except Exception as exc:
-            reason = f"Connection error: {exc}"
-            self.log.emit(reason, "err")
+            reason = "Disconnected." if not self._running else f"Connection error: {exc}"
+            if self._running:
+                self.log.emit(reason, "err")
         finally:
             self._running = False
             self._close_socket()
@@ -97,6 +111,12 @@ class RawConnectionThread(QThread):
         self._close_socket()
 
     def _close_socket(self):
+        if self._server_socket:
+            try:
+                self._server_socket.close()
+            except OSError:
+                pass
+            self._server_socket = None
         if self._socket:
             try:
                 self._socket.shutdown(socket.SHUT_RDWR)
@@ -131,23 +151,30 @@ class DummyDeviceWindow(QMainWindow):
         panel_layout.setSpacing(12)
 
         row = QHBoxLayout()
-        host_col = QVBoxLayout()
-        host_col.addWidget(QLabel("Simulator IP"))
-        self.host_input = QLineEdit("127.0.0.1")
-        host_col.addWidget(self.host_input)
-        port_col = QVBoxLayout()
-        port_col.addWidget(QLabel("Port"))
-        self.port_input = QSpinBox()
-        self.port_input.setRange(1, 65535)
-        self.port_input.setValue(9021)
-        self.port_input.setFixedWidth(110)
-        port_col.addWidget(self.port_input)
+        mode_col = QVBoxLayout()
+        self.mode_label = QLabel("Connection mode")
+        mode_col.addWidget(self.mode_label)
+        self.mode_combo = QComboBox()
+        self.mode_combo.addItem("Connect to simulator", "client")
+        self.mode_combo.addItem("Listen for simulator", "listener")
+        self.mode_combo.currentIndexChanged.connect(self._sync_connection_mode)
+        mode_col.addWidget(self.mode_combo)
+
+        self.settings_stack = QStackedWidget()
+        self.client_host_input, self.client_port_input, client_settings = self._build_endpoint_fields(
+            "Simulator IP", "Simulator port", "Example: 192.168.1.100", "Example: 4000"
+        )
+        self.listen_host_input, self.listen_port_input, listen_settings = self._build_endpoint_fields(
+            "Listen IP", "Listen port", "Example: 0.0.0.0", "Example: 4000"
+        )
+        self.settings_stack.addWidget(client_settings)
+        self.settings_stack.addWidget(listen_settings)
         self.connect_btn = QPushButton("Connect")
         self.connect_btn.setObjectName("primaryBtn")
         self.connect_btn.setFixedWidth(110)
         self.connect_btn.clicked.connect(self._toggle_connection)
-        row.addLayout(host_col, 1)
-        row.addLayout(port_col)
+        row.addLayout(mode_col)
+        row.addWidget(self.settings_stack, 1)
         row.addWidget(self.connect_btn)
         panel_layout.addLayout(row)
 
@@ -186,18 +213,56 @@ class DummyDeviceWindow(QMainWindow):
         panel_layout.addWidget(self.log_box)
         layout.addWidget(panel)
         self.setCentralWidget(root)
+        self._sync_connection_mode()
+
+    @staticmethod
+    def _build_endpoint_fields(ip_label, port_label, ip_placeholder, port_placeholder):
+        container = QWidget()
+        layout = QHBoxLayout(container)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(10)
+        ip_col = QVBoxLayout()
+        ip_col.setSpacing(4)
+        ip_col.addWidget(QLabel(ip_label))
+        ip_input = QLineEdit()
+        ip_input.setPlaceholderText(ip_placeholder)
+        ip_col.addWidget(ip_input)
+        port_col = QVBoxLayout()
+        port_col.setSpacing(4)
+        port_col.addWidget(QLabel(port_label))
+        port_input = QLineEdit()
+        port_input.setPlaceholderText(port_placeholder)
+        port_input.setFixedWidth(120)
+        port_col.addWidget(port_input)
+        layout.addLayout(ip_col, 1)
+        layout.addLayout(port_col)
+        return ip_input, port_input, container
+
+    def _sync_connection_mode(self):
+        is_listener = self.mode_combo.currentData() == "listener"
+        self.settings_stack.setCurrentIndex(1 if is_listener else 0)
 
     def _toggle_connection(self):
         if self._connection and self._connection.isRunning():
             self.connect_btn.setEnabled(False)
             self._connection.close()
             return
-        host = self.host_input.text().strip()
+        host_input, port_input = self._active_endpoint_inputs()
+        host = host_input.text().strip()
         if not host:
-            self.add_log("Simulator IP is required.", "err")
+            self.add_log("Please enter an IP address.", "err")
+            return
+        try:
+            port = int(port_input.text().strip())
+            if not 1 <= port <= 65535:
+                raise ValueError
+        except ValueError:
+            self.add_log("Please enter a port between 1 and 65535.", "err")
             return
         self.connect_btn.setEnabled(False)
-        self._connection = RawConnectionThread(host, self.port_input.value())
+        self._connection = RawConnectionThread(
+            host, port, self.mode_combo.currentData()
+        )
         self._connection.connected.connect(self._on_connected)
         self._connection.received.connect(self._show_received)
         self._connection.log.connect(self.add_log)
@@ -206,8 +271,11 @@ class DummyDeviceWindow(QMainWindow):
 
     def _on_connected(self, message: str):
         self.add_log(message, "ok")
-        self.host_input.setEnabled(False)
-        self.port_input.setEnabled(False)
+        self.client_host_input.setEnabled(False)
+        self.client_port_input.setEnabled(False)
+        self.listen_host_input.setEnabled(False)
+        self.listen_port_input.setEnabled(False)
+        self.mode_combo.setEnabled(False)
         self.send_btn.setEnabled(True)
         self.connect_btn.setText("Disconnect")
         self.connect_btn.setObjectName("dangerBtn")
@@ -217,8 +285,11 @@ class DummyDeviceWindow(QMainWindow):
 
     def _on_disconnected(self, reason: str):
         self.add_log(reason, "warn")
-        self.host_input.setEnabled(True)
-        self.port_input.setEnabled(True)
+        self.client_host_input.setEnabled(True)
+        self.client_port_input.setEnabled(True)
+        self.listen_host_input.setEnabled(True)
+        self.listen_port_input.setEnabled(True)
+        self.mode_combo.setEnabled(True)
         self.send_btn.setEnabled(False)
         self.connect_btn.setText("Connect")
         self.connect_btn.setObjectName("primaryBtn")
@@ -229,6 +300,11 @@ class DummyDeviceWindow(QMainWindow):
     def _send_raw_data(self):
         if self._connection:
             self._connection.send_raw(self.payload_box.toPlainText())
+
+    def _active_endpoint_inputs(self):
+        if self.mode_combo.currentData() == "listener":
+            return self.listen_host_input, self.listen_port_input
+        return self.client_host_input, self.client_port_input
 
     def _show_received(self, text: str):
         self.received_box.append(text)

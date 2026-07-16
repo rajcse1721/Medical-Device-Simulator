@@ -119,12 +119,6 @@
    'C:\\Users\\Rajesh '
    'Singh\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\copy.py',
    'PYMODULE'),
-  ('core',
-   'C:\\Drivers_Code_Base\\medical-device-simulator\\astm_simulator\\core\\__init__.py',
-   'PYMODULE'),
-  ('core.astm',
-   'C:\\Drivers_Code_Base\\medical-device-simulator\\astm_simulator\\core\\astm.py',
-   'PYMODULE'),
   ('csv',
    'C:\\Users\\Rajesh '
    'Singh\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\csv.py',

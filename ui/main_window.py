@@ -268,7 +268,7 @@ class MainWindow(QMainWindow):
         self.program_tab = ProgramTab()
 
         config_section = self._build_section("Config", self.config_tab)
-        config_section.setMaximumHeight(300)
+        config_section.setMaximumHeight(190)
         work_section = self._build_work_section()
 
         layout.addWidget(config_section, 0)
@@ -330,9 +330,7 @@ class MainWindow(QMainWindow):
         self._worker.connected.connect(self._on_connected)
         self._worker.disconnected.connect(self._on_disconnected)
         self._worker.error.connect(self._on_error)
-        self._worker.log.connect(self.config_tab.add_log)
-        self._worker.log.connect(self.test_tab.add_log)
-        self._worker.log.connect(self.program_tab.add_log)
+        self._worker.log.connect(self._on_worker_log)
         self._worker.frame_row.connect(self._on_frame_row)
         self._worker.frame_update.connect(self.test_tab.update_frame_row)
 
@@ -371,7 +369,6 @@ class MainWindow(QMainWindow):
         self.test_tab.set_connected(True)
         self.program_tab.set_connected(True)
         self._start_read_thread()
-        self.config_tab.add_log("Ready to read medical device data.", "ok")
 
     def _on_disconnected(self):
         self._connected = False
@@ -434,11 +431,10 @@ class MainWindow(QMainWindow):
         for step in steps:
             if step["type"] == "write":
                 self._worker.send_command(step["command"])
-                self.config_tab.add_log(f"Program write: {step['command']}", "info")
+                self.program_tab.add_log(f"Program write: {step['command']}", "info")
             else:
-                self.config_tab.add_log(
-                    f"Program read: waiting for device data (timeout: {step['timeout']} sec)", "info"
-                )
+                message = f"Program read: waiting for device data (timeout: {step['timeout']} sec)"
+                self.program_tab.add_log(message, "info")
 
     def _on_download_program_logs(self):
         ip = self.config_tab.get_ip()
@@ -456,8 +452,16 @@ class MainWindow(QMainWindow):
             self.program_tab.add_log(f"Log saved: {path}", "ok")
 
     def _on_frame_row(self, seq, direction, ctrl, data, cs, resp, status):
-        self.test_tab.add_frame_row(seq, direction, ctrl, data, cs, resp, status)
-        self.program_tab.add_frame_row(seq, direction, ctrl, data, cs, resp, status)
+        if self.work_stack.currentWidget() is self.program_tab:
+            self.program_tab.add_frame_row(seq, direction, ctrl, data, cs, resp, status)
+        else:
+            self.test_tab.add_frame_row(seq, direction, ctrl, data, cs, resp, status)
+
+    def _on_worker_log(self, message: str, level: str = ""):
+        if self.work_stack.currentWidget() is self.program_tab:
+            self.program_tab.add_log(message, level)
+        else:
+            self.test_tab.add_log(message, level)
 
     def _on_download_logs(self):
         ip = self.config_tab.get_ip()

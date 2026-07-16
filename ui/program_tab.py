@@ -32,7 +32,6 @@ class ProgramTab(QWidget):
 
         action_row = QHBoxLayout()
         action_row.setSpacing(8)
-        action_row.addWidget(QLabel("Add to workflow"))
         self.write_btn = QPushButton("Write")
         self.read_btn = QPushButton("Read")
         for button in (self.write_btn, self.read_btn):
@@ -72,7 +71,7 @@ class ProgramTab(QWidget):
         workflow_layout.setContentsMargins(12, 10, 12, 12)
         workflow_layout.setSpacing(8)
         workflow_header = QHBoxLayout()
-        workflow_header.addWidget(QLabel("Workflow logs"))
+        workflow_header.addWidget(QLabel("Workflow"))
         workflow_header.addStretch()
         self.clear_workflow_btn = QPushButton("Clear workflow")
         self.clear_workflow_btn.setFixedWidth(112)
@@ -116,7 +115,6 @@ class ProgramTab(QWidget):
         root.addLayout(log_row)
 
         footer = QHBoxLayout()
-        footer.addWidget(QLabel("Run the steps in the order shown."))
         footer.addStretch()
         self.send_btn = QPushButton("Send Program")
         self.send_btn.setObjectName("primaryBtn")
@@ -244,19 +242,19 @@ class ProgramTab(QWidget):
             "",
             "--- Received from device (complete payloads) ---",
         ]
-        lines += self._format_payloads(self._received_payloads) or ["No data received from the device."]
+        lines += self._format_payloads(self._received_payloads, "READ") or ["No data received from the device."]
         lines += ["", "--- Sent to device (complete payloads) ---"]
-        lines += self._format_payloads(self._sent_payloads) or ["No data sent to the device."]
+        lines += self._format_payloads(self._sent_payloads, "WRITE") or ["No data sent to the device."]
         lines += ["", "--- Connection and status events ---", *self._log_lines, ""]
         return "\n".join(lines)
 
     @staticmethod
-    def _format_payloads(payloads):
+    def _format_payloads(payloads, action: str = ""):
         lines = []
         for payload in payloads:
             checksum = f" (checksum: {payload['checksum']})" if payload["checksum"] else ""
             lines.extend([
-                f"[{payload['seq']}] {payload['control']}{checksum}",
+                f"[{payload['seq']}] {action}{checksum}",
                 payload["data"],
                 "----------------------------------------------",
             ])

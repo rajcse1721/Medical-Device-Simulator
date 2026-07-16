@@ -4,13 +4,13 @@ Config tab — IP address, port, mode selection, connect/disconnect, session log
 
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
-    QSpinBox, QComboBox, QPushButton, QTextEdit, QFrame, QSizePolicy
+    QSpinBox, QComboBox, QPushButton, QFrame, QSizePolicy
 )
-from PyQt6.QtCore import Qt, QDateTime
-from PyQt6.QtGui import QColor, QTextCharFormat, QTextCursor, QFont
+from PyQt6.QtCore import Qt
 
 
 class ConfigTab(QWidget):
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("contentPanel")
@@ -97,19 +97,7 @@ class ConfigTab(QWidget):
         root.addWidget(self.status_bar)
 
         # ── Divider ─────────────────────────────────────────────────────────
-        div = QFrame()
-        div.setFrameShape(QFrame.Shape.HLine)
-        div.setObjectName("divider")
-        root.addWidget(div)
-
         # ── Session log ─────────────────────────────────────────────────────
-        root.addWidget(QLabel("Session log"))
-        self.log_box = QTextEdit()
-        self.log_box.setReadOnly(True)
-        self.log_box.setObjectName("logBox")
-        self.log_box.setMinimumHeight(120)
-        self.log_box.setFont(QFont("Courier New", 10))
-        root.addWidget(self.log_box)
 
     # ── Public helpers ───────────────────────────────────────────────────────
 
@@ -135,7 +123,6 @@ class ConfigTab(QWidget):
         self.status_dot.style().polish(self.status_dot)
         self.status_label.setText(f"Connecting to {target}...")
         self.conn_btn.setEnabled(False)
-        self.add_log(f"{protocol.upper()} connect -> {target} [{self.get_mode().upper()}]", "info")
 
     def set_connected(self, text: str):
         self.status_dot.setObjectName("dotConnected")
@@ -161,19 +148,6 @@ class ConfigTab(QWidget):
 
     def set_error(self, msg: str):
         self.set_disconnected()
-        self.add_log(f"Error: {msg}", "err")
-
-    def add_log(self, msg: str, level: str = ""):
-        ts = QDateTime.currentDateTime().toString("hh:mm:ss")
-        colors = {"ok": "#15803D", "err": "#B91C1C", "info": "#1D4ED8", "warn": "#B45309"}
-        color = colors.get(level, "#4B5563")
-        self.log_box.append(
-            f'<span style="color:#6B7280">[{ts}]</span> '
-            f'<span style="color:{color}">{msg}</span>'
-        )
-        self.log_box.verticalScrollBar().setValue(
-            self.log_box.verticalScrollBar().maximum()
-        )
 
     def _sync_protocol_fields(self, protocol_text: str):
         protocol = protocol_text.lower()

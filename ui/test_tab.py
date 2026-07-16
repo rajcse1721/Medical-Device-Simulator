@@ -49,7 +49,6 @@ class TestTab(QWidget):
         header_row.setSpacing(8)
         self.payload_label = QLabel("Command / payload")
         header_row.addWidget(self.payload_label)
-        header_row.addWidget(QLabel("Payload"))
 
         self.payload_combo = QComboBox()
         self.payload_combo.addItems(["ASTM", "HL7 (MLLP)"])
@@ -297,7 +296,7 @@ class TestTab(QWidget):
             full_data = data_item.data(Qt.ItemDataRole.UserRole) if data_item else ""
             cells[3] = full_data if full_data is not None else cells[3]
             entry = [
-                f"[{cells[0]}] {cells[2]}",
+                f"[{cells[0]}] {'READ' if cells[1] == 'RX' else 'WRITE'}",
                 cells[3],
                 "----------------------------------------------",
             ]
