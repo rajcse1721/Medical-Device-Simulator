@@ -3,11 +3,12 @@ Test tab — device read flow, optional manual ACK/command, test log, download l
 """
 
 from datetime import datetime
+import re
 
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel,
     QPushButton, QTableWidget, QTableWidgetItem, QHeaderView,
-    QTextEdit, QAbstractItemView, QCheckBox, QComboBox
+    QTextEdit, QAbstractItemView, QCheckBox
 )
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor, QFont, QBrush
@@ -47,15 +48,8 @@ class TestTab(QWidget):
 
         header_row = QHBoxLayout()
         header_row.setSpacing(8)
-        self.payload_label = QLabel("Command / payload")
+        self.payload_label = QLabel("Command / payload (auto-detected)")
         header_row.addWidget(self.payload_label)
-
-        self.payload_combo = QComboBox()
-        self.payload_combo.addItems(["ASTM", "HL7 (MLLP)"])
-        self.payload_combo.setFixedHeight(32)
-        self.payload_combo.setFixedWidth(110)
-        self.payload_combo.currentTextChanged.connect(self._sync_payload_placeholder)
-        header_row.addWidget(self.payload_combo)
         header_row.addStretch()
 
         self.auto_ack_cb = QCheckBox("Auto ACK")
@@ -85,18 +79,19 @@ class TestTab(QWidget):
         ctrl_col.addLayout(header_row)
 
         self.cmd_input = QTextEdit()
-        self.cmd_input.setPlaceholderText("Manual command, or one ASTM record per line for Send Session")
+        self.cmd_input.setPlaceholderText(
+            "Enter any command or payload. ASTM and HL7 are detected automatically."
+        )
         self.cmd_input.setObjectName("commandBox")
         self.cmd_input.setMinimumHeight(118)
         self.cmd_input.setMaximumHeight(150)
         self.cmd_input.setFont(QFont("Courier New", 10))
         ctrl_col.addWidget(self.cmd_input)
-        self._sync_payload_placeholder(self.payload_combo.currentText())
 
         root.addLayout(ctrl_col)
 
         # ── Frame table label ────────────────────────────────────────────────
-        root.addWidget(QLabel("ASTM frame-by-frame flow"))
+        root.addWidget(QLabel("Communication flow"))
 
         # ── Frame table ──────────────────────────────────────────────────────
         self.table = QTableWidget(0, 6)
@@ -247,20 +242,38 @@ class TestTab(QWidget):
         return self.cmd_input.toPlainText()
 
     def get_payload_type(self) -> str:
-        return "hl7" if self.payload_combo.currentText().startswith("HL7") else "astm"
+        """Identify known structured payloads; everything else is raw data."""
+        text = self.get_command_text().lstrip()
+        normalized = text.replace("\r\n", "\n")
+        first_line = next((line.strip() for line in normalized.split("\n") if line.strip()), "")
+        if text.startswith("\x0b") or "<VT>" in text.upper() or first_line.startswith("MSH|"):
+            return "hl7"
+        if first_line and (
+            (len(first_line) > 1 and first_line[0].isdigit() and first_line[1:2] in "HPOLRC" and first_line[2:3] == "|")
+            or (first_line[:1] in "HPOLRC" and first_line[1:2] == "|")
+        ):
+            return "astm"
+        if self._looks_like_hex(text):
+            return "hex"
+        return "ascii"
+
+    @staticmethod
+    def _looks_like_hex(text: str) -> bool:
+        value = text.strip()
+        explicit = value.upper().startswith("HEX:")
+        if explicit:
+            value = value[4:].strip()
+        normalized = re.sub(r"\b0x", "", value, flags=re.IGNORECASE)
+        tokens = [token for token in re.split(r"[\s,:;\-]+", normalized) if token]
+        if len(tokens) >= 2 and all(re.fullmatch(r"[0-9A-Fa-f]{1,2}", token) for token in tokens):
+            return True
+        compact = re.sub(r"[\s,:;\-]", "", normalized)
+        if not compact or len(compact) % 2 or not re.fullmatch(r"[0-9A-Fa-f]+", compact):
+            return False
+        return explicit
 
     def clear_command_text(self):
         self.cmd_input.clear()
-
-    def _sync_payload_placeholder(self, payload_text: str):
-        if payload_text.startswith("HL7"):
-            self.cmd_input.setPlaceholderText(
-                "HL7 v2 message. Use one segment per line, or tokens like <VT> and <CR>."
-            )
-            self.payload_label.setText("Command / HL7 message")
-        else:
-            self.cmd_input.setPlaceholderText("Manual command, or one ASTM record per line for Send Session")
-            self.payload_label.setText("Command / ASTM records")
 
     # ── Reset ────────────────────────────────────────────────────────────────
 

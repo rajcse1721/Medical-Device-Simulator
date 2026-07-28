@@ -13,6 +13,7 @@ class ProgramTab(QWidget):
     """Editable workflow used to run a planned read/write test sequence."""
 
     send_requested = pyqtSignal(list)
+    stop_requested = pyqtSignal()
     download_requested = pyqtSignal()
 
     def __init__(self, parent=None):
@@ -23,6 +24,10 @@ class ProgramTab(QWidget):
         self._log_lines = []
         self._received_payloads = []
         self._sent_payloads = []
+        self._read_windows = []
+        self._workflow_writes = []
+        self._active_read_window = None
+        self._running = False
         self._build_ui()
 
     def _build_ui(self):
@@ -116,7 +121,7 @@ class ProgramTab(QWidget):
 
         footer = QHBoxLayout()
         footer.addStretch()
-        self.send_btn = QPushButton("Send Program")
+        self.send_btn = QPushButton("Start Workflow")
         self.send_btn.setObjectName("primaryBtn")
         self.send_btn.setFixedWidth(130)
         self.send_btn.clicked.connect(self._emit_program)
@@ -185,6 +190,7 @@ class ProgramTab(QWidget):
             layout.addWidget(detail_label, 1)
             remove = QPushButton("Remove")
             remove.setFixedWidth(76)
+            remove.setEnabled(not self._running)
             remove.clicked.connect(lambda _checked=False, i=index: self._remove_step(i))
             layout.addWidget(remove)
             self.steps_layout.insertWidget(index, row)
@@ -200,6 +206,9 @@ class ProgramTab(QWidget):
         self._sync_enabled_state()
 
     def _emit_program(self):
+        if self._running:
+            self.stop_requested.emit()
+            return
         self.send_requested.emit(list(self._steps))
 
     def add_log(self, message: str, level: str = "", include_in_export: bool = True):
@@ -222,11 +231,38 @@ class ProgramTab(QWidget):
         checksum = f" CS:{cs}" if cs else ""
         self.add_log(f"[{seq}] {direction} {ctrl}{checksum}  {data}", status, include_in_export=False)
 
+    def start_read_window(self, step_number: int, timeout: int):
+        self._active_read_window = {
+            "step": step_number, "timeout": timeout, "payloads": [], "bytes": 0,
+        }
+
+    def capture_read_payload(self, seq: int, ctrl: str, data: str, cs: str, byte_count: int):
+        if self._active_read_window is None:
+            return
+        self._active_read_window["payloads"].append({
+            "seq": seq, "control": ctrl, "data": data, "checksum": cs, "bytes": byte_count,
+        })
+        self._active_read_window["bytes"] += byte_count
+
+    def finish_read_window(self):
+        if self._active_read_window is None:
+            return None
+        window = self._active_read_window
+        self._active_read_window = None
+        self._read_windows.append(window)
+        return window
+
+    def record_workflow_write(self, step_number: int, command: str):
+        self._workflow_writes.append({"step": step_number, "command": command, "time": datetime.now()})
+
     def clear_logs(self):
         self.log_box.clear()
         self._log_lines.clear()
         self._received_payloads.clear()
         self._sent_payloads.clear()
+        self._read_windows.clear()
+        self._workflow_writes.clear()
+        self._active_read_window = None
 
     def build_log_text(self, ip: str, port: int, mode: str, protocol: str) -> str:
         lines = [
@@ -240,13 +276,46 @@ class ProgramTab(QWidget):
             f"  Date     : {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
             "==============================================",
             "",
-            "--- Received from device (complete payloads) ---",
+            "--- Workflow read results ---",
         ]
+        lines += self._format_read_windows() or ["No completed READ steps."]
+        lines += ["", "--- Workflow writes ---"]
+        lines += self._format_workflow_writes() or ["No completed WRITE steps."]
+        lines += ["", "--- All received from device (complete payloads) ---"]
         lines += self._format_payloads(self._received_payloads, "READ") or ["No data received from the device."]
         lines += ["", "--- Sent to device (complete payloads) ---"]
         lines += self._format_payloads(self._sent_payloads, "WRITE") or ["No data sent to the device."]
         lines += ["", "--- Connection and status events ---", *self._log_lines, ""]
         return "\n".join(lines)
+
+    def _format_read_windows(self):
+        lines = []
+        for window in self._read_windows:
+            payloads = window["payloads"]
+            lines.extend([
+                f"READ step {window['step']} — duration: {window['timeout']} sec",
+                f"Frames received: {len(payloads)}",
+                f"Bytes received: {window['bytes']}",
+            ])
+            if payloads:
+                lines.append("Payloads:")
+                for payload in payloads:
+                    checksum = f" (checksum: {payload['checksum']})" if payload["checksum"] else ""
+                    lines.extend([f"  [{payload['seq']}] {payload['control']}{checksum} — {payload['bytes']} bytes", payload["data"]])
+            else:
+                lines.append("No data received during this read window.")
+            lines.append("----------------------------------------------")
+        return lines
+
+    def _format_workflow_writes(self):
+        lines = []
+        for item in self._workflow_writes:
+            lines.extend([
+                f"WRITE step {item['step']} [{item['time'].strftime('%H:%M:%S')}]",
+                item["command"],
+                "----------------------------------------------",
+            ])
+        return lines
 
     @staticmethod
     def _format_payloads(payloads, action: str = ""):
@@ -264,5 +333,20 @@ class ProgramTab(QWidget):
         self._connected = connected
         self._sync_enabled_state()
 
+    def set_running(self, running: bool):
+        self._running = running
+        self.send_btn.setText("Stop Workflow" if running else "Start Workflow")
+        self.send_btn.setObjectName("dangerBtn" if running else "primaryBtn")
+        self.send_btn.style().unpolish(self.send_btn)
+        self.send_btn.style().polish(self.send_btn)
+        for widget in (self.write_btn, self.read_btn, self.command_input, self.timeout_input,
+                       self.add_btn, self.clear_workflow_btn, self.clear_logs_btn):
+            widget.setEnabled(not running)
+        self._render_steps()
+        self._sync_enabled_state()
+
+    def is_running(self) -> bool:
+        return self._running
+
     def _sync_enabled_state(self):
-        self.send_btn.setEnabled(self._connected and bool(self._steps))
+        self.send_btn.setEnabled(self._connected and (self._running or bool(self._steps)))

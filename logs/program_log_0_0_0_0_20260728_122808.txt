@@ -1,0 +1,60 @@
+==============================================
+  DeviceConnect Simulator — Program Log
+==============================================
+  Protocol : TCP
+  Device   : 0.0.0.0
+  Port     : 4000
+  Mode     : acceptor
+  Date     : 2026-07-28 12:28:15
+==============================================
+
+--- Workflow read results ---
+READ step 2 — duration: 30 sec
+Frames received: 0
+Bytes received: 0
+No data received during this read window.
+----------------------------------------------
+READ step 4 — duration: 30 sec
+Frames received: 0
+Bytes received: 0
+No data received during this read window.
+----------------------------------------------
+
+--- Workflow writes ---
+WRITE step 1 [12:27:01]
+enq
+----------------------------------------------
+WRITE step 3 [12:27:31]
+h read
+----------------------------------------------
+WRITE step 5 [12:28:01]
+q record
+----------------------------------------------
+
+--- All received from device (complete payloads) ---
+No data received from the device.
+
+--- Sent to device (complete payloads) ---
+[1] WRITE
+enq
+----------------------------------------------
+[2] WRITE
+h read
+----------------------------------------------
+[3] WRITE
+q record
+----------------------------------------------
+
+--- Connection and status events ---
+[12:26:15] Listening on 0.0.0.0:4000 (TCP acceptor)...
+[12:26:27] Incoming TCP connection from 127.0.0.1:57611
+[12:26:27] TCP read loop started.
+[12:27:01] Workflow started: 8 step(s).
+[12:27:01] WRITE step 1: sending enq
+[12:27:01] READ step 2: capturing device data for 30 sec.
+[12:27:31] READ step 2 complete: 0 frame(s), 0 byte(s).
+[12:27:31] WRITE step 3: sending h read
+[12:27:31] READ step 4: capturing device data for 30 sec.
+[12:28:01] READ step 4 complete: 0 frame(s), 0 byte(s).
+[12:28:01] WRITE step 5: sending q record
+[12:28:01] READ step 6: capturing device data for 30 sec.

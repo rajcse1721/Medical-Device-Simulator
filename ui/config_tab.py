@@ -50,6 +50,7 @@ class ConfigTab(QWidget):
         mode_col.addWidget(QLabel("Mode"))
         self.mode_combo = QComboBox()
         self.mode_combo.addItems(["Initiator (client)", "Acceptor (server)"])
+        self.mode_combo.currentTextChanged.connect(self._sync_mode_endpoint)
         self.mode_combo.setFixedHeight(32)
         mode_col.addWidget(self.mode_combo)
 
@@ -74,6 +75,7 @@ class ConfigTab(QWidget):
         conn_row.addWidget(self.conn_btn, 0, Qt.AlignmentFlag.AlignBottom)
 
         root.addLayout(conn_row)
+
         self._sync_protocol_fields(self.protocol_combo.currentText())
 
         # ── Status bar ──────────────────────────────────────────────────────
@@ -176,3 +178,13 @@ class ConfigTab(QWidget):
         self.port_input.setSingleStep(1)
         if self.port_input.value() > 65535:
             self.port_input.setValue(4000)
+        self._sync_mode_endpoint(self.mode_combo.currentText())
+
+    def _sync_mode_endpoint(self, mode_text: str):
+        """Use the conventional listen-all address when switching to Acceptor."""
+        if self.get_protocol() == "serial":
+            return
+        if "Acceptor" in mode_text:
+            self.ip_input.setText("0.0.0.0")
+        elif self.ip_input.text().strip() == "0.0.0.0":
+            self.ip_input.setText("192.168.1.100")

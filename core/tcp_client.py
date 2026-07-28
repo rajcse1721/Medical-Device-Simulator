@@ -9,6 +9,7 @@ Read EOT -> stop acknowledging
 
 import ctypes
 import json
+import re
 import socket
 import sys
 import threading
@@ -66,6 +67,7 @@ class TcpWorker(QObject):
     log = pyqtSignal(str, str)             # message, level (info/ok/warn/err)
     frame_row = pyqtSignal(int, str, str, str, str, str, str)
                                            # seq, dir, ctrl, data, cs, resp, status
+    frame_size = pyqtSignal(int, int)      # seq, received byte count
     frame_update = pyqtSignal(int, str, str)
     connected = pyqtSignal(str)
     disconnected = pyqtSignal()
@@ -309,14 +311,24 @@ class TcpWorker(QObject):
                 continue
 
             if value == STX:
-                self._flush_raw_data()
-                self._rx_frame = bytearray(value)
+                # Preserve a non-printable prefix (for example \010) with a
+                # custom STX...EOT packet. Normal ASTM frames still begin at
+                # STX after any plain raw text has been flushed.
+                if self._raw_rx_buffer and any(
+                    byte < 32 and byte not in (9, 10, 13) for byte in self._raw_rx_buffer
+                ):
+                    self._rx_frame = bytearray(self._raw_rx_buffer)
+                    self._raw_rx_buffer.clear()
+                    self._rx_frame.append(byte)
+                else:
+                    self._flush_raw_data()
+                    self._rx_frame = bytearray(value)
                 continue
 
             if value in CTRL_NAMES:
                 self._flush_raw_data()
                 label = CTRL_NAMES[value]
-                self._record_read(label, f"<{label}>")
+                self._record_read(label, f"<{label}>", byte_count=1)
                 if value in (ACK, NAK):
                     self._notify_response(label)
 
@@ -334,13 +346,29 @@ class TcpWorker(QObject):
     def _flush_raw_data(self):
         if not self._raw_rx_buffer:
             return
-        text = self._raw_rx_buffer.decode("utf-8", errors="replace")
+        raw_payload = bytes(self._raw_rx_buffer)
         self._raw_rx_buffer.clear()
-        self._record_read("DATA", text, status="ok")
+        ctrl, text = self._classify_raw_payload(raw_payload)
+        self._record_read(ctrl, text, status="ok", byte_count=len(raw_payload))
 
     def _try_complete_frame(self):
         etx_idx = self._rx_frame.find(ETX)
-        if etx_idx == -1 or len(self._rx_frame) < etx_idx + 5:
+        eot_idx = self._rx_frame.find(EOT)
+        has_valid_astm_ending = (
+            etx_idx != -1
+            and len(self._rx_frame) >= etx_idx + 5
+            and self._rx_frame[etx_idx + 3:etx_idx + 5] == CR + LF
+        )
+        # Some devices use STX...EOT custom ASCII packets rather than ASTM's
+        # STX...ETX+checksum frame. Capture those packets in full instead of
+        # leaving the receive buffer waiting forever for an ETX byte.
+        if eot_idx != -1 and not has_valid_astm_ending:
+            frame = bytes(self._rx_frame[:eot_idx + 1])
+            self._rx_frame = bytearray()
+            ctrl, display = self._classify_raw_payload(frame)
+            self._record_read(ctrl, display, status="ok", byte_count=len(frame))
+            return
+        if not has_valid_astm_ending:
             return
 
         frame = bytes(self._rx_frame[:etx_idx + 5])
@@ -353,7 +381,7 @@ class TcpWorker(QObject):
         record = record_bytes.decode("latin-1", errors="replace")
         checksum = frame[etx_idx + 1:etx_idx + 3].decode("latin-1", errors="replace")
 
-        self._record_read("STX...", record, checksum)
+        self._record_read("STX...", record, checksum, byte_count=len(frame))
         if self._auto_ack:
             self.send_ack(auto=True)
         else:
@@ -371,7 +399,7 @@ class TcpWorker(QObject):
         ack_code = hl7_ack_code(message)
         if ack_code:
             status = "ok" if is_positive_ack(ack_code) else "err"
-            self._record_read("HL7 ACK", message, status=status)
+            self._record_read("HL7 ACK", message, status=status, byte_count=len(frame))
             self.log.emit(f"HL7 ACK code: {ack_code}", status)
             if is_positive_ack(ack_code):
                 self._notify_response("HL7-ACK")
@@ -379,14 +407,19 @@ class TcpWorker(QObject):
                 self._notify_response("HL7-NAK")
             return
 
-        self._record_read("HL7", message, status="ok")
+        self._record_read("HL7", message, status="ok", byte_count=len(frame))
 
     def _next_seq(self):
         self._seq += 1
         return self._seq
 
-    def _record_read(self, ctrl: str, data: str, cs: str = "", status: str = "ok"):
-        self.frame_row.emit(self._next_seq(), "RX", ctrl, data, cs, "received", status)
+    def _record_read(self, ctrl: str, data: str, cs: str = "", status: str = "ok",
+                     byte_count: int | None = None):
+        seq = self._next_seq()
+        if byte_count is None:
+            byte_count = len(data.encode("latin-1", errors="replace"))
+        self.frame_size.emit(seq, byte_count)
+        self.frame_row.emit(seq, "RX", ctrl, data, cs, "received", status)
 
     def _clear_pending_response(self):
         with self._ack_condition:
@@ -601,8 +634,11 @@ class TcpWorker(QObject):
         return line.rstrip("\r\n")
 
     def send_command(self, text: str):
-        command = text.strip()
-        if not command:
+        # Preserve the payload exactly as entered.  Many device protocols use
+        # significant trailing CR/LF bytes, so only use a trimmed copy to test
+        # whether the input is empty.
+        command = text or ""
+        if not command.strip():
             self.log.emit("Command is empty.", "warn")
             return
 
@@ -629,7 +665,112 @@ class TcpWorker(QObject):
         normalized = command.strip().upper()
         if normalized in COMMAND_BYTES:
             return normalized.strip("<>"), COMMAND_BYTES[normalized]
-        return "DATA", command.encode("latin-1", errors="replace")
+        hex_payload = self._decode_hex_input(command)
+        if hex_payload is not None:
+            return "HEX", hex_payload
+        payload_text = self._decode_raw_command(command)
+        return "ASCII", payload_text.encode("latin-1", errors="replace")
+
+    @staticmethod
+    def _decode_hex_input(command: str):
+        """Return bytes for an explicit or space-separated hexadecimal payload."""
+        text = command.strip()
+        explicit = text.upper().startswith("HEX:")
+        if explicit:
+            text = text[4:].strip()
+        normalized = re.sub(r"\b0x", "", text, flags=re.IGNORECASE)
+        tokens = [token for token in re.split(r"[\s,:;\-]+", normalized) if token]
+        if len(tokens) >= 2 and all(re.fullmatch(r"[0-9A-Fa-f]{1,2}", token) for token in tokens):
+            return bytes(int(token, 16) for token in tokens)
+        compact = re.sub(r"[\s,:;\-]", "", normalized)
+        if not explicit or not compact or len(compact) % 2 or not re.fullmatch(r"[0-9A-Fa-f]+", compact):
+            return None
+        try:
+            return bytes.fromhex(compact)
+        except ValueError:
+            return None
+
+    @staticmethod
+    def _classify_raw_payload(payload: bytes):
+        """Give raw traffic a useful log type without changing its bytes."""
+        text = payload.decode("latin-1", errors="replace")
+        first_line = next((line.strip() for line in text.replace("\r", "\n").split("\n") if line.strip()), "")
+        if first_line.startswith("MSH|"):
+            return "HL7", text
+        if first_line and (
+            (len(first_line) > 2 and first_line[0].isdigit() and first_line[1] in "HPOLRC" and first_line[2] == "|")
+            or (len(first_line) > 1 and first_line[0] in "HPOLRC" and first_line[1] == "|")
+        ):
+            return "ASTM", text
+        printable_count = sum(byte in (9, 10, 13) or 32 <= byte <= 126 for byte in payload)
+        if payload and printable_count / len(payload) >= 0.75:
+            return "ASCII", TcpWorker._escape_control_bytes(payload)
+        return "HEX", payload.hex(" ").upper()
+
+    @staticmethod
+    def _escape_control_bytes(payload: bytes) -> str:
+        """Keep custom ASCII packets readable while making control bytes visible."""
+        visible = []
+        common_octal = {
+            1: "\\01", 2: "\\02", 3: "\\03", 4: "\\04", 5: "\\05",
+            6: "\\06", 7: "\\07",
+        }
+        for byte in payload:
+            if byte == 13:
+                visible.append("\\r")
+            elif byte == 10:
+                visible.append("\\n")
+            elif byte == 9:
+                visible.append("\\t")
+            elif 32 <= byte <= 126:
+                visible.append(chr(byte))
+            elif byte in common_octal:
+                visible.append(common_octal[byte])
+            else:
+                visible.append(f"\\{byte:03o}")
+        return "".join(visible)
+
+    @staticmethod
+    def _decode_raw_command(command: str) -> str:
+        """Translate common device-control notation into the actual bytes."""
+        payload = command
+        replacements = {
+            "<STX>": "\x02", "<ETX>": "\x03", "<ENQ>": "\x05",
+            "<EOT>": "\x04", "<ACK>": "\x06", "<NAK>": "\x15",
+            "<CR>": "\r", "<LF>": "\n",
+            "Enums.STX_STRING": "\x02", "Enums.ETX_STRING": "\x03",
+            "Enums.CR_STRING": "\r", "Enums.LF_STRING": "\n",
+        }
+        for token, value in replacements.items():
+            payload = payload.replace(token, value)
+        payload = payload.replace("\\r", "\r").replace("\\n", "\n").replace("\\t", "\t")
+        # Device traces concatenate two-digit control markers directly with
+        # numeric text (for example ``\0200`` means STX + ``00`` and
+        # ``\037c3a`` means ETX + ``7c3a``).
+        for escaped, value in (
+            ("\\01", "\x01"), ("\\02", "\x02"), ("\\03", "\x03"),
+            ("\\04", "\x04"), ("\\05", "\x05"), ("\\06", "\x06"),
+            ("\\07", "\x07"),
+        ):
+            payload = payload.replace(escaped, value)
+        payload = re.sub(
+            r"\\x([0-9A-Fa-f]{2})",
+            lambda match: chr(int(match.group(1), 16)),
+            payload,
+        )
+        # Packet Sender's mixed-ASCII notation uses \XX for a hexadecimal
+        # byte, such as \e1.  Two-digit control markers above are compatible
+        # with this form and have already been expanded.
+        payload = re.sub(
+            r"\\([0-9A-Fa-f]{2})",
+            lambda match: chr(int(match.group(1), 16)),
+            payload,
+        )
+        return re.sub(
+            r"\\([0-7]{1,3})",
+            lambda match: chr(int(match.group(1), 8)),
+            payload,
+        )
 
     def _send_payload(self, payload: bytes, ctrl: str, data: str, auto: bool = False, cs: str = ""):
         if not self._can_send_payload():
@@ -927,5 +1068,7 @@ class SendSessionThread(QThread):
     def run(self):
         if self.payload_type == "hl7":
             self.worker.send_hl7_message(self.payload_text)
-        else:
+        elif self.payload_type == "astm":
             self.worker.send_astm_session(self.payload_text)
+        else:
+            self.worker.send_command(self.payload_text)

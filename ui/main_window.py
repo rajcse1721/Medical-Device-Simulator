@@ -3,7 +3,10 @@ Main application window - combines Config and Test sections in one screen.
 """
 
 from datetime import datetime
+from pathlib import Path
+import sys
 
+from PyQt6.QtCore import QTimer
 from PyQt6.QtWidgets import (
     QFileDialog,
     QFrame,
@@ -253,6 +256,13 @@ class MainWindow(QMainWindow):
         self._read_thread = None
         self._send_thread = None
         self._connected = False
+        self._program_steps = []
+        self._program_index = 0
+        self._program_read_active = False
+        self._received_frame_sizes = {}
+        self._program_timer = QTimer(self)
+        self._program_timer.setSingleShot(True)
+        self._program_timer.timeout.connect(self._finish_program_read)
 
         self._build_ui()
         self._wire_signals()
@@ -332,6 +342,7 @@ class MainWindow(QMainWindow):
         self._worker.error.connect(self._on_error)
         self._worker.log.connect(self._on_worker_log)
         self._worker.frame_row.connect(self._on_frame_row)
+        self._worker.frame_size.connect(self._on_frame_size)
         self._worker.frame_update.connect(self.test_tab.update_frame_row)
 
         self.test_tab.send_cmd_btn.clicked.connect(self._on_send_command)
@@ -340,6 +351,7 @@ class MainWindow(QMainWindow):
         self.test_tab.dl_btn.clicked.connect(self._on_download_logs)
         self.test_tab.auto_ack_cb.toggled.connect(self._worker.set_auto_ack)
         self.program_tab.send_requested.connect(self._on_send_program)
+        self.program_tab.stop_requested.connect(self._stop_program)
         self.program_tab.download_requested.connect(self._on_download_program_logs)
 
     def _on_connect_toggle(self):
@@ -371,6 +383,7 @@ class MainWindow(QMainWindow):
         self._start_read_thread()
 
     def _on_disconnected(self):
+        self._stop_program("Workflow stopped because the connection closed.")
         self._connected = False
         self.config_tab.set_disconnected()
         self.test_tab.set_connected(False)
@@ -378,6 +391,7 @@ class MainWindow(QMainWindow):
         self.test_tab.set_session_sending(False)
 
     def _on_error(self, msg: str):
+        self._stop_program("Workflow stopped because of a connection error.")
         self._connected = False
         self.config_tab.set_error(msg)
         self.test_tab.set_connected(False)
@@ -427,20 +441,68 @@ class MainWindow(QMainWindow):
         self._worker.send_ack()
 
     def _on_send_program(self, steps):
-        """Run write entries immediately; incoming data remains handled by the read worker."""
-        for step in steps:
-            if step["type"] == "write":
-                self._worker.send_command(step["command"])
-                self.program_tab.add_log(f"Program write: {step['command']}", "info")
-            else:
-                message = f"Program read: waiting for device data (timeout: {step['timeout']} sec)"
-                self.program_tab.add_log(message, "info")
+        if not self._connected or not steps:
+            return
+        self._program_steps = list(steps)
+        self._program_index = 0
+        self._program_read_active = False
+        self.program_tab.set_running(True)
+        self.program_tab.add_log(f"Workflow started: {len(steps)} step(s).", "info")
+        self._run_next_program_step()
+
+    def _run_next_program_step(self):
+        if not self.program_tab.is_running():
+            return
+        if self._program_index >= len(self._program_steps):
+            self.program_tab.add_log("Workflow completed.", "ok")
+            self.program_tab.set_running(False)
+            return
+
+        step_number = self._program_index + 1
+        step = self._program_steps[self._program_index]
+        if step["type"] == "write":
+            command = step["command"]
+            self.program_tab.add_log(f"WRITE step {step_number}: sending {command}", "info")
+            self.program_tab.record_workflow_write(step_number, command)
+            self._worker.send_command(command)
+            self._program_index += 1
+            QTimer.singleShot(0, self._run_next_program_step)
+            return
+
+        timeout = step["timeout"]
+        self._program_read_active = True
+        self.program_tab.start_read_window(step_number, timeout)
+        self.program_tab.add_log(f"READ step {step_number}: capturing device data for {timeout} sec.", "info")
+        self._program_timer.start(timeout * 1000)
+
+    def _finish_program_read(self):
+        if not self.program_tab.is_running() or not self._program_read_active:
+            return
+        self._program_read_active = False
+        result = self.program_tab.finish_read_window()
+        if result:
+            self.program_tab.add_log(
+                f"READ step {result['step']} complete: {len(result['payloads'])} frame(s), "
+                f"{result['bytes']} byte(s).",
+                "ok" if result["payloads"] else "warn",
+            )
+        self._program_index += 1
+        self._run_next_program_step()
+
+    def _stop_program(self, message: str = "Workflow stopped."):
+        if not self.program_tab.is_running():
+            return
+        self._program_timer.stop()
+        self._program_read_active = False
+        self.program_tab.finish_read_window()
+        self.program_tab.set_running(False)
+        self.program_tab.add_log(message, "warn")
 
     def _on_download_program_logs(self):
         ip = self.config_tab.get_ip()
         default_name = f"program_log_{ip.replace('.', '_')}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
         path, _ = QFileDialog.getSaveFileName(
-            self, "Save program log", default_name, "Text files (*.txt)"
+            self, "Save program log", str(self._logs_dir() / default_name), "Text files (*.txt)"
         )
         if path:
             content = self.program_tab.build_log_text(
@@ -451,7 +513,21 @@ class MainWindow(QMainWindow):
                 f.write(content)
             self.program_tab.add_log(f"Log saved: {path}", "ok")
 
+    def _on_frame_size(self, seq: int, byte_count: int):
+        self._received_frame_sizes[seq] = byte_count
+
     def _on_frame_row(self, seq, direction, ctrl, data, cs, resp, status):
+        if direction == "RX":
+            byte_count = self._received_frame_sizes.pop(
+                seq, len(data.encode("latin-1", errors="replace"))
+            )
+            if self._program_read_active:
+                self.program_tab.capture_read_payload(seq, ctrl, data, cs, byte_count)
+            if self.work_stack.currentWidget() is self.program_tab or self.program_tab.is_running():
+                self.program_tab.add_log(
+                    f"Received from device: [{seq}] {ctrl} ({byte_count} byte(s)).",
+                    "info",
+                )
         if self.work_stack.currentWidget() is self.program_tab:
             self.program_tab.add_frame_row(seq, direction, ctrl, data, cs, resp, status)
         else:
@@ -472,10 +548,18 @@ class MainWindow(QMainWindow):
 
         default_name = f"astm_log_{ip.replace('.','_')}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
         path, _ = QFileDialog.getSaveFileName(
-            self, "Save session log", default_name, "Text files (*.txt)"
+            self, "Save session log", str(self._logs_dir() / default_name), "Text files (*.txt)"
         )
         if path:
             content = self.test_tab.build_log_text(ip, port, mode, protocol, payload_type)
             with open(path, "w", encoding="utf-8") as f:
                 f.write(content)
             self.test_tab.add_log(f"Log saved: {path}", "ok")
+
+    @staticmethod
+    def _logs_dir() -> Path:
+        """Return a writable logs folder beside the EXE or source application."""
+        base_dir = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent.parent
+        log_dir = base_dir / "logs"
+        log_dir.mkdir(parents=True, exist_ok=True)
+        return log_dir

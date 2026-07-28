@@ -1,0 +1,86 @@
+==============================================
+  DeviceConnect Simulator — Program Log
+==============================================
+  Protocol : TCP
+  Device   : 0.0.0.0
+  Port     : 4000
+  Mode     : acceptor
+  Date     : 2026-07-28 13:16:47
+==============================================
+
+--- Workflow read results ---
+No completed READ steps.
+
+--- Workflow writes ---
+WRITE step 1 [13:16:19]
+MSH|^~\&|LISName|LIS|MAESTRIA|BMX|20240716090747+0000||OML^O33^OML_O33|MSG-20191018-170201-
+0378|P|2.5.1|||NE|AL||UNICODE UTF-8|||LAB-28^IHE
+PID|||13100113||Marie^Martin^^^^^L||19870522|F|||Duport^^Lyon^^69000^France||0474951234|||M|
+NTE|1|A|Comment about the patient|RE^^HL70364
+PV1||U| PatientServiceCode^PatientRoomCode^^PatientInstitutionCode^^^^^Patient Room Text||||DOCT001^Dr
+Att|||||||||||| 5454|||||||||||||||||||||||||20240715080000|20241231235900
+SPM|1|767893||WB^Blood^99BMx|||CATH^Catheterized^99BMx|LAC^Left Anterior Chest^99BMx|||
+P^Patient^HL70369|||||BIO^^99BMx|20240716101010|20240716103010
+SAC|||SPE135001
+ORC|NW||||||||20240716090747||||
+SpecimenServiceCode^SpecimenRoomCode^^SpecimenInstitutionCode^^^^^Specimen Room Text|||||||||||
+TQ1|||||||||R^Routine^HL70485
+OBR|1|AWOS131001||BC^Blood Culture^99BMx||||||COID4589^BILL||||||OPID0001^Dubol|0033689745612|
+ORC|PR||||||||20240716090747
+OBR|2|""||PREGNANT^Pregnancy Flag^99BMx|
+OBX|1|CE|PREGNANT^Pregnancy^99BMx||Y^Yes^HL70078|||N^Normal^HL70078|||F|||||811|||20240715175010||||
+||||||SCI
+----------------------------------------------
+
+--- All received from device (complete payloads) ---
+[2] READ
+MSH|^~\&|myla|BMX|LISName|LIS|20220413083149-0500||ORL^O34^ORL_O42|c862b51b-751b-4189-9b67-
+35e7711d40b7|P|2.5.1||||||UNICODE UTF-8|||
+MSA|AE|MSG-20191018-170201-0008
+ERR||ORC^1|200^ORC.1 must contain NW or CA or CR^HL70357|E
+ORC|UA||||SC|
+----------------------------------------------
+
+--- Sent to device (complete payloads) ---
+[1] WRITE
+MSH|^~\&|LISName|LIS|MAESTRIA|BMX|20240716090747+0000||OML^O33^OML_O33|MSG-20191018-170201-
+0378|P|2.5.1|||NE|AL||UNICODE UTF-8|||LAB-28^IHE
+PID|||13100113||Marie^Martin^^^^^L||19870522|F|||Duport^^Lyon^^69000^France||0474951234|||M|
+NTE|1|A|Comment about the patient|RE^^HL70364
+PV1||U| PatientServiceCode^PatientRoomCode^^PatientInstitutionCode^^^^^Patient Room Text||||DOCT001^Dr
+Att|||||||||||| 5454|||||||||||||||||||||||||20240715080000|20241231235900
+SPM|1|767893||WB^Blood^99BMx|||CATH^Catheterized^99BMx|LAC^Left Anterior Chest^99BMx|||
+P^Patient^HL70369|||||BIO^^99BMx|20240716101010|20240716103010
+SAC|||SPE135001
+ORC|NW||||||||20240716090747||||
+SpecimenServiceCode^SpecimenRoomCode^^SpecimenInstitutionCode^^^^^Specimen Room Text|||||||||||
+TQ1|||||||||R^Routine^HL70485
+OBR|1|AWOS131001||BC^Blood Culture^99BMx||||||COID4589^BILL||||||OPID0001^Dubol|0033689745612|
+ORC|PR||||||||20240716090747
+OBR|2|""||PREGNANT^Pregnancy Flag^99BMx|
+OBX|1|CE|PREGNANT^Pregnancy^99BMx||Y^Yes^HL70078|||N^Normal^HL70078|||F|||||811|||20240715175010||||
+||||||SCI
+----------------------------------------------
+
+--- Connection and status events ---
+[13:16:12] Incoming TCP connection from 127.0.0.1:51541
+[13:16:12] TCP read loop started.
+[13:16:19] Workflow started: 1 step(s).
+[13:16:19] WRITE step 1: sending MSH|^~\&|LISName|LIS|MAESTRIA|BMX|20240716090747+0000||OML^O33^OML_O33|MSG-20191018-170201-
+0378|P|2.5.1|||NE|AL||UNICODE UTF-8|||LAB-28^IHE
+PID|||13100113||Marie^Martin^^^^^L||19870522|F|||Duport^^Lyon^^69000^France||0474951234|||M|
+NTE|1|A|Comment about the patient|RE^^HL70364
+PV1||U| PatientServiceCode^PatientRoomCode^^PatientInstitutionCode^^^^^Patient Room Text||||DOCT001^Dr
+Att|||||||||||| 5454|||||||||||||||||||||||||20240715080000|20241231235900
+SPM|1|767893||WB^Blood^99BMx|||CATH^Catheterized^99BMx|LAC^Left Anterior Chest^99BMx|||
+P^Patient^HL70369|||||BIO^^99BMx|20240716101010|20240716103010
+SAC|||SPE135001
+ORC|NW||||||||20240716090747||||
+SpecimenServiceCode^SpecimenRoomCode^^SpecimenInstitutionCode^^^^^Specimen Room Text|||||||||||
+TQ1|||||||||R^Routine^HL70485
+OBR|1|AWOS131001||BC^Blood Culture^99BMx||||||COID4589^BILL||||||OPID0001^Dubol|0033689745612|
+ORC|PR||||||||20240716090747
+OBR|2|""||PREGNANT^Pregnancy Flag^99BMx|
+OBX|1|CE|PREGNANT^Pregnancy^99BMx||Y^Yes^HL70078|||N^Normal^HL70078|||F|||||811|||20240715175010||||
+||||||SCI
+[13:16:19] Workflow completed.

@@ -8,12 +8,13 @@ received from the simulator.
 import socket
 import sys
 import threading
+from pathlib import Path
 
-from PyQt6.QtCore import QDateTime, QThread, pyqtSignal
-from PyQt6.QtGui import QFont
+from PyQt6.QtCore import QDateTime, QThread, QTimer, pyqtSignal
+from PyQt6.QtGui import QFont, QIcon
 from PyQt6.QtWidgets import (
     QApplication, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow,
-    QPushButton, QStackedWidget, QTextEdit, QVBoxLayout, QWidget,
+    QPushButton, QSpinBox, QStackedWidget, QTextEdit, QVBoxLayout, QWidget,
 )
 
 
@@ -31,6 +32,11 @@ QPushButton#primaryBtn:hover { background: #1D4ED8; }
 QPushButton#dangerBtn { background: #DC2626; border-color: #DC2626; color: #FFFFFF; font-weight: bold; }
 QTextEdit { background: #FFFFFF; border: 1px solid #CCD6E2; border-radius: 4px; color: #17212B; font-family: 'Courier New', monospace; font-size: 11px; padding: 6px; }
 """
+
+
+def resource_path(relative_path: str) -> str:
+    root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    return str(root / relative_path)
 
 
 class RawConnectionThread(QThread):
@@ -137,6 +143,8 @@ class DummyDeviceWindow(QMainWindow):
         self.resize(980, 760)
         self.setStyleSheet(STYLESHEET)
         self._connection = None
+        self._send_timer = QTimer(self)
+        self._send_timer.timeout.connect(self._send_continuous_data)
         self._build_ui()
 
     def _build_ui(self):
@@ -191,9 +199,20 @@ class DummyDeviceWindow(QMainWindow):
         self.send_btn.setObjectName("primaryBtn")
         self.send_btn.setEnabled(False)
         self.send_btn.clicked.connect(self._send_raw_data)
+        action_row.addWidget(self.send_btn)
+        action_row.addWidget(QLabel("Repeat every"))
+        self.interval_input = QSpinBox()
+        self.interval_input.setRange(1, 3600)
+        self.interval_input.setValue(5)
+        self.interval_input.setSuffix(" sec")
+        self.interval_input.setEnabled(False)
+        action_row.addWidget(self.interval_input)
+        self.repeat_btn = QPushButton("Start Continuous Send")
+        self.repeat_btn.setEnabled(False)
+        self.repeat_btn.clicked.connect(self._toggle_continuous_send)
+        action_row.addWidget(self.repeat_btn)
         self.clear_btn = QPushButton("Clear Received")
         self.clear_btn.clicked.connect(self.received_box_clear)
-        action_row.addWidget(self.send_btn)
         action_row.addWidget(self.clear_btn)
         action_row.addStretch()
         panel_layout.addLayout(action_row)
@@ -277,6 +296,8 @@ class DummyDeviceWindow(QMainWindow):
         self.listen_port_input.setEnabled(False)
         self.mode_combo.setEnabled(False)
         self.send_btn.setEnabled(True)
+        self.interval_input.setEnabled(True)
+        self.repeat_btn.setEnabled(True)
         self.connect_btn.setText("Disconnect")
         self.connect_btn.setObjectName("dangerBtn")
         self.connect_btn.style().unpolish(self.connect_btn)
@@ -291,6 +312,9 @@ class DummyDeviceWindow(QMainWindow):
         self.listen_port_input.setEnabled(True)
         self.mode_combo.setEnabled(True)
         self.send_btn.setEnabled(False)
+        self._stop_continuous_send()
+        self.interval_input.setEnabled(False)
+        self.repeat_btn.setEnabled(False)
         self.connect_btn.setText("Connect")
         self.connect_btn.setObjectName("primaryBtn")
         self.connect_btn.style().unpolish(self.connect_btn)
@@ -300,6 +324,35 @@ class DummyDeviceWindow(QMainWindow):
     def _send_raw_data(self):
         if self._connection:
             self._connection.send_raw(self.payload_box.toPlainText())
+
+    def _toggle_continuous_send(self):
+        if self._send_timer.isActive():
+            self._stop_continuous_send()
+            return
+        self._send_raw_data()
+        self._send_timer.start(self.interval_input.value() * 1000)
+        self.interval_input.setEnabled(False)
+        self.repeat_btn.setText("Stop Continuous Send")
+        self.repeat_btn.setObjectName("dangerBtn")
+        self.repeat_btn.style().unpolish(self.repeat_btn)
+        self.repeat_btn.style().polish(self.repeat_btn)
+        self.add_log(f"Continuous send started: every {self.interval_input.value()} second(s).", "info")
+
+    def _send_continuous_data(self):
+        if self._connection and self._connection.isRunning():
+            self._send_raw_data()
+        else:
+            self._stop_continuous_send()
+
+    def _stop_continuous_send(self):
+        if self._send_timer.isActive():
+            self._send_timer.stop()
+            self.add_log("Continuous send stopped.", "info")
+        self.interval_input.setEnabled(self._connection is not None and self._connection.isRunning())
+        self.repeat_btn.setText("Start Continuous Send")
+        self.repeat_btn.setObjectName("")
+        self.repeat_btn.style().unpolish(self.repeat_btn)
+        self.repeat_btn.style().polish(self.repeat_btn)
 
     def _active_endpoint_inputs(self):
         if self.mode_combo.currentData() == "listener":
@@ -321,6 +374,7 @@ class DummyDeviceWindow(QMainWindow):
         self.received_box.clear()
 
     def closeEvent(self, event):
+        self._stop_continuous_send()
         if self._connection and self._connection.isRunning():
             self._connection.close()
             self._connection.wait(1000)
@@ -331,7 +385,9 @@ def main():
     app = QApplication(sys.argv)
     app.setFont(QFont("Segoe UI", 10))
     app.setApplicationName("DeviceConnect Dummy Device")
+    app.setWindowIcon(QIcon(resource_path("assets/deviceconnect-icon.png")))
     window = DummyDeviceWindow()
+    window.setWindowIcon(app.windowIcon())
     window.show()
     sys.exit(app.exec())
 
