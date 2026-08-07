@@ -1,0 +1,94 @@
+==============================================
+  DeviceConnect Simulator — Program Log
+==============================================
+  Protocol : TCP
+  Device   : 0.0.0.0
+  Port     : 4000
+  Mode     : acceptor
+  Date     : 2026-08-04 16:27:18
+==============================================
+
+--- READ results ---
+READ step 1 — duration: 5 sec
+Device data received: 2 byte(s)
+Captured data:
+hi
+----------------------------------------------
+READ step 3 — duration: 10 sec
+Device data received: 16 byte(s)
+Captured data:
+hello
+how are you
+----------------------------------------------
+READ step 5 — duration: 10 sec
+Device data received: 27 byte(s)
+Captured data:
+all goos 
+thanks for asking 
+----------------------------------------------
+READ step 7 — duration: 30 sec
+Device data received: 26 byte(s)
+Captured data:
+nice to meet you 
+same here
+----------------------------------------------
+
+--- All data received from device (complete payloads) ---
+[1] RECEIVED
+hi
+----------------------------------------------
+[3] RECEIVED
+hello
+----------------------------------------------
+[4] RECEIVED
+how are you
+----------------------------------------------
+[6] RECEIVED
+all goos 
+----------------------------------------------
+[7] RECEIVED
+thanks for asking 
+----------------------------------------------
+[9] RECEIVED
+nice to meet you 
+----------------------------------------------
+[10] RECEIVED
+same here
+----------------------------------------------
+
+--- Sent to device (complete payloads) ---
+[2] WRITE
+Hello
+----------------------------------------------
+[5] WRITE
+i am good too
+----------------------------------------------
+[8] WRITE
+going on how about you
+----------------------------------------------
+
+--- Connection and status events ---
+[16:24:41] Listening on 0.0.0.0:4000 (TCP acceptor)...
+[16:24:46] Incoming TCP connection from 127.0.0.1:64491
+[16:24:46] TCP read loop started.
+[16:26:22] Workflow started: 7 step(s).
+[16:26:22] READ step 1 started: collecting device data for 5 sec.
+[16:26:27] READ step 1 finished: 5 sec completed.
+[16:26:27] Data received during this READ:
+hi
+[16:26:27] WRITE step 2: Hello
+[16:26:27] READ step 3 started: collecting device data for 10 sec.
+[16:26:37] READ step 3 finished: 10 sec completed.
+[16:26:37] Data received during this READ:
+hello
+how are you
+[16:26:37] WRITE step 4: i am good too
+[16:26:37] READ step 5 started: collecting device data for 10 sec.
+[16:26:47] READ step 5 finished: 10 sec completed.
+[16:26:47] Data received during this READ:
+all goos 
+thanks for asking 
+[16:26:47] WRITE step 6: going on how about you
+[16:26:47] READ step 7 started: collecting device data for 30 sec.
+[16:27:11] Workflow stopped because the connection closed.
+[16:27:11] TCP connection closed.

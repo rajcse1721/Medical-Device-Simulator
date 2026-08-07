@@ -1,0 +1,73 @@
+==============================================
+  DeviceConnect Simulator — Program Log
+==============================================
+  Protocol : TCP
+  Device   : 0.0.0.0
+  Port     : 4000
+  Mode     : acceptor
+  Date     : 2026-08-04 16:21:28
+==============================================
+
+--- Read summary ---
+READ — duration: 15 sec
+Frames received: 2
+Bytes received: 24
+----------------------------------------------
+
+--- Received from device (complete payloads) ---
+[13] READ
+hi\r
+----------------------------------------------
+[15] READ
+how are you 
+----------------------------------------------
+[17] READ
+hiiiiiiii
+----------------------------------------------
+[18] READ
+welcome to club
+----------------------------------------------
+[19] READ
+nice to mest u 
+----------------------------------------------
+[20] READ
+hghgve
+----------------------------------------------
+[21] READ
+defrrf
+----------------------------------------------
+[23] READ
+okay
+----------------------------------------------
+
+--- Sent to device (complete payloads) ---
+[14] WRITE
+hi
+----------------------------------------------
+[16] WRITE
+i am fine 
+----------------------------------------------
+[22] WRITE
+i am fine 
+----------------------------------------------
+
+--- Connection and status events ---
+[16:19:24] Listening on 0.0.0.0:4000 (TCP acceptor)...
+[16:19:32] Incoming TCP connection from 127.0.0.1:50851
+[16:19:32] TCP read loop started.
+[16:19:36] Device message received: 3 byte(s) (ASCII).
+[16:19:43] WRITE: sent hi
+[16:19:55] Device message received: 12 byte(s) (ASCII).
+[16:20:03] WRITE: sent i am fine 
+[16:20:30] READ: waiting for device data (15 sec).
+[16:20:35] Device message received: 9 byte(s) (ASCII).
+[16:20:43] Device message received: 15 byte(s) (ASCII).
+[16:20:45] READ received:
+hiiiiiiii
+welcome to club
+[16:20:51] Device message received: 15 byte(s) (ASCII).
+[16:20:57] Device message received: 6 byte(s) (ASCII).
+[16:21:10] Device message received: 6 byte(s) (ASCII).
+[16:21:14] WRITE: sent i am fine 
+[16:21:18] Device message received: 4 byte(s) (ASCII).
+[16:21:23] TCP connection closed.

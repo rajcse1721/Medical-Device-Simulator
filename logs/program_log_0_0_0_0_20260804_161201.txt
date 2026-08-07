@@ -1,0 +1,76 @@
+==============================================
+  DeviceConnect Simulator — Program Log
+==============================================
+  Protocol : TCP
+  Device   : 0.0.0.0
+  Port     : 4000
+  Mode     : acceptor
+  Date     : 2026-08-04 16:12:10
+==============================================
+
+--- Read summary ---
+READ — duration: 5 sec
+Frames received: 1
+Bytes received: 14
+----------------------------------------------
+
+--- Received from device (complete payloads) ---
+[1] READ
+hi\r
+----------------------------------------------
+[3] READ
+how are you \r
+----------------------------------------------
+[5] READ
+i am good too , thank for asking \r
+----------------------------------------------
+[7] READ
+aaaaaaaaaaaaa\r
+----------------------------------------------
+[8] READ
+bbbbbbbbbbb\r
+----------------------------------------------
+[9] READ
+ccccccc\r
+----------------------------------------------
+[10] READ
+ddddddd\r
+----------------------------------------------
+[11] READ
+eeeeeeeeee\r
+----------------------------------------------
+
+--- Sent to device (complete payloads) ---
+[2] WRITE
+hello
+----------------------------------------------
+[4] WRITE
+i am good , how about you 
+----------------------------------------------
+[6] WRITE
+whats going on 
+----------------------------------------------
+[12] WRITE
+okay i can not understand 
+----------------------------------------------
+
+--- Connection and status events ---
+[16:09:28] Listening on 0.0.0.0:4000 (TCP acceptor)...
+[16:09:31] Incoming TCP connection from 127.0.0.1:58360
+[16:09:31] TCP read loop started.
+[16:09:37] Device message received: 3 byte(s) (ASCII).
+[16:09:45] WRITE: sent hello
+[16:09:54] Device message received: 13 byte(s) (ASCII).
+[16:10:08] WRITE: sent i am good , how about you 
+[16:10:23] Device message received: 34 byte(s) (ASCII).
+[16:10:39] WRITE: sent whats going on 
+[16:10:48] READ: waiting for device data (5 sec).
+[16:10:52] Device message received: 14 byte(s) (ASCII).
+[16:10:53] READ received:
+aaaaaaaaaaaaa\r
+[16:10:55] Device message received: 12 byte(s) (ASCII).
+[16:10:58] Device message received: 8 byte(s) (ASCII).
+[16:11:02] Device message received: 8 byte(s) (ASCII).
+[16:11:07] Device message received: 11 byte(s) (ASCII).
+[16:11:48] WRITE: sent okay i can not understand 
+[16:11:55] TCP connection closed.

@@ -160,7 +160,128 @@ Use this when the simulator must connect to a device and send data first.
 6. Paste ASTM record lines in the command box, or leave it empty to use the built-in sample.
 7. Click `Send Session`.
 
-The simulator sends:
+For one raw command, use `Send` instead of `Send Session`. The manual `Send` button accepts:
+
+- Raw text, sent exactly as entered
+- Tokens such as `<CR>`, `<LF>`, `\r`, `\n`, `\04`, `\00`, `\0b`, and `\7f`
+- Mixed ASCII/binary device payload lines such as `*2A\04\r`
+- A single `.Transmit "..." & CR & LF` expression
+
+Example raw command:
+
+```text
+.Transmit "SLE6000,V2.0,0,70,20,-,76BE" & CR & LF
+```
+
+This sends the text between quotes followed by real `CR LF` bytes.
+
+Existing raw payload style is still supported. For example:
+
+```text
+*2A\04\r
+\00\00\00\01\00\02\7f|\r
+```
+
+These are sent as real bytes. You do not need to convert stored payloads to `BIN16:` or `BINHEX:`.
+
+### Generic Binary Frames
+
+This is an optional helper when you want the simulator to pack values and calculate delimiter/checksum bytes for you. It does not replace raw `\04` style payloads.
+
+Supported command forms:
+
+```text
+BIN16: 0..2
+BINHEX: 00 00 00 01 00 02
+```
+
+`BIN16:` packs each value as two bytes. Ranges are supported with `..`.
+
+`BINHEX:` uses the supplied bytes as the payload.
+
+By default, the simulator appends:
+
+```text
+7F + raw XOR checksum byte
+```
+
+Options are supported:
+
+```text
+BIN16: 1 2 3 | ORDER=LE | END=0D 0A | CHECKSUM=SUM8
+BINHEX: 01 02 03 | END=NONE | CHECKSUM=NONE
+```
+
+Available options:
+
+- `ORDER=BE` or `ORDER=LE` for `BIN16`
+- `END=<hex bytes>` or `END=NONE`
+- `CHECKSUM=XOR`, `CHECKSUM=SUM8`, or `CHECKSUM=NONE`
+- `CHECKSUM_OVER=FRAME` or `CHECKSUM_OVER=PAYLOAD`
+
+Only append `EOT`, `CR`, or ASCII checksum text when the target protocol explicitly expects those bytes.
+
+Example for a driver that requests 3, 9, and 20 two-byte values:
+
+```text
+3-value response:  BIN16: 0..2
+9-value response:  BIN16: 8..16
+20-value response: BIN16: 16..35
+```
+
+### Request-Aware Binary Responses
+
+Use this when the device or driver first sends a request listing item/channel IDs, and the response must contain the same number of values.
+
+The simulator remembers received ASCII requests by leading prefix. For a request shaped like:
+
+```text
+PREFIX + item IDs + two-character checksum + EOT
+```
+
+you can send a dynamic response with:
+
+```text
+BIN16: @PREFIX START=n
+```
+
+Defaults:
+
+- `WIDTH=3` means each requested item ID is 3 characters
+- `REQUEST_CS=2` means strip the last 2 request characters before counting items
+- output values are 16-bit big-endian
+- output trailer is `7F + raw XOR checksum`
+
+Example:
+
+```text
+Received request:
+SDADB10010110210310410510610710869
+
+Response command:
+BIN16: @SDADB START=8
+```
+
+This sends 9 two-byte values, from `00 08` through `00 10`, followed by `7F` and the raw XOR checksum byte.
+
+Useful command forms:
+
+```text
+BIN16: @SDADS START=1
+BIN16COUNT: SDADB START=8
+REQ16: SDADL START=16
+COUNT16: SDADA FILL=0
+```
+
+Options:
+
+- `WIDTH=3` changes the request item width
+- `REQUEST_CS=0` keeps the full request body when there is no trailing checksum text
+- `COUNT=20` uses an explicit count without reading a previous request
+- `START=`, `STEP=`, and `FILL=` control generated values
+- `ORDER=`, `END=`, `CHECKSUM=`, and `CHECKSUM_OVER=` work the same as normal `BIN16`
+
+For ASTM `Send Session`, the simulator sends:
 
 ```text
 ENQ
@@ -175,9 +296,28 @@ EOT
 
 Paste only ASTM record lines.
 
-Do not paste:
+This section applies to `Send Session`. For a one-shot `.Transmit "..." & CR & LF` command, use the `Send` button.
 
-- `.Transmit`
+The simulator also accepts legacy ASTM paste formats:
+
+```text
+.Transmit ENQ
+.Transmit STX & "1H|^&|||Laura XL|||||||P|E 1394-97|20150106142536" & CR & ETX & "F9" & CR & LF
+.Transmit EOT
+```
+
+or:
+
+```text
+1H|^&|||Laura XL|||||||P|E 1394-97|20150106142536" & CR & ETX & "F9" & CR & LF
+```
+
+In both legacy cases, only the ASTM record is used. The old checksum text is ignored and the simulator calculates a fresh checksum for the transmitted frame.
+
+If you click `Send` with one of these structured ASTM blocks, the simulator automatically runs the ASTM session flow. A single plain command still uses raw `Send`.
+
+For preferred clean record entry, do not paste:
+
 - `.WaitForString`
 - `STX`
 - `ETX`
@@ -209,7 +349,70 @@ The simulator automatically wraps each line as:
 STX + record + CR + ETX + checksum + CR + LF
 ```
 
+<<<<<<< Updated upstream
 ## 8. Checksum Behavior
+=======
+## 8. HL7 MLLP Send Session
+
+Use this when the simulator must send an HL7 v2 message as an initiator.
+
+1. Open `DeviceConnect_Simulator.exe`.
+2. Set `Mode` to `Initiator (client)`.
+3. Set `Protocol mode` to `TCP`.
+4. Enter the receiver IP and port.
+5. Click `Connect`.
+6. Paste one HL7 segment per line, or paste tokenized text using `<VT>`, `<CR>`, and optional `<FS>`.
+7. Click `Send` or `Send Session`.
+
+HL7 payloads starting with `MSH|` are auto-detected in the Test section. You can use either `Send` or `Send Session` for an HL7 MLLP message.
+
+The simulator sends:
+
+```text
+VT + HL7 message + CR + FS + CR
+```
+
+Where:
+
+- `VT` is `0x0B`
+- HL7 segments are separated by carriage return `CR`
+- `FS` is `0x1C`
+- final `CR` is `0x0D`
+
+The simulator then waits for an HL7 ACK message. Positive ACK codes are:
+
+- `MSA|AA`
+- `MSA|CA`
+
+Example HL7 payload:
+
+```text
+MSH|^~\&|GE.CARESCAPE|MMS|||20260619103100||ORU^R01|20260619103100-459|P|2.3||||||UNICODE UTF-8
+PID|||999999999^^^A^MR||U
+PV1||E|STA_ENDOR12
+OBR|1||||||20260619103100
+OBX|1|ST|HR||54|/min|||||R
+OBX|2|ST|CO2-EX||0|mm(hg)|||||R
+OBX|3|ST|CO2-IN||0|mm(hg)|||||R
+OBX|4|ST|CO2-RR||0|breaths/min|||||R
+OBX|5|ST|O2-EX||20.8|%|||||R
+OBX|6|ST|O2-IN||20.8|%|||||R
+OBX|7|ST|SPO2-R||54|/min|||||R
+OBX|8|ST|SPO2-%||100|%|||||R
+```
+
+Tokenized HL7 input is also accepted:
+
+```text
+<VT>MSH|^~\&|GE.CARESCAPE|MMS|||20260618093200||ORU^R01|20260618093200-500|P|2.3||||||UNICODE UTF-8<CR>PID|||999999999^^^A^MR||U<CR>PV1||E|STA_ENDOR13<CR>OBR|1||||||20260618093200<CR>OBX|1|ST|HR||61|/min|||||R<CR>
+```
+
+When tokenized text is used, the simulator converts `<CR>` to HL7 segment separators and treats `<VT>` or `<FS>` as readable framing notation. The transmitted bytes still use real MLLP framing.
+
+Leave the command box empty to send the built-in HL7 sample.
+
+## 9. Checksum Behavior
+>>>>>>> Stashed changes
 
 ### When sending
 
@@ -374,7 +577,7 @@ Check:
 
 ## 12. Build Commands
 
-From the `astm_simulator` folder:
+From the `deviceconnect_simulator` folder:
 
 ```bash
 pyinstaller ASTM_LIS_Simulator.spec --noconfirm

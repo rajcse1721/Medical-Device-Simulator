@@ -1,0 +1,105 @@
+==============================================
+  DeviceConnect Simulator — Program Log
+==============================================
+  Protocol : TCP
+  Device   : 0.0.0.0
+  Port     : 9123
+  Mode     : acceptor
+  Date     : 2026-08-04 17:07:55
+==============================================
+
+--- READ results ---
+No completed READ actions.
+
+--- All data received from device (complete payloads) ---
+[1] RECEIVED
+Dummy data from device.
+----------------------------------------------
+[2] RECEIVED
+Dummy data from device.
+----------------------------------------------
+[3] RECEIVED
+Dummy data from device.
+----------------------------------------------
+[4] RECEIVED
+Dummy data from device.
+----------------------------------------------
+[5] RECEIVED
+Dummy data from device.
+----------------------------------------------
+[6] RECEIVED
+Dummy data from device.
+----------------------------------------------
+[7] RECEIVED
+Dummy data from device.
+----------------------------------------------
+[8] RECEIVED
+Dummy data from device.
+----------------------------------------------
+[9] RECEIVED
+Dummy data from device.
+----------------------------------------------
+[10] RECEIVED
+Dummy data from device.
+----------------------------------------------
+[11] RECEIVED
+Dummy data from device.
+----------------------------------------------
+[12] RECEIVED
+Dummy data from device.
+----------------------------------------------
+[13] RECEIVED
+Dummy data from device.
+----------------------------------------------
+[14] RECEIVED
+Dummy data from device.
+----------------------------------------------
+[15] RECEIVED
+Dummy data from device.
+----------------------------------------------
+[17] RECEIVED
+Dummy data from device.
+----------------------------------------------
+[18] RECEIVED
+Dummy data from device.
+----------------------------------------------
+[19] RECEIVED
+Dummy data from device.
+----------------------------------------------
+[20] RECEIVED
+Dummy data from device.
+----------------------------------------------
+[21] RECEIVED
+Dummy data from device.
+----------------------------------------------
+
+--- Sent to device (complete payloads) ---
+[16] WRITE
+hi
+----------------------------------------------
+
+--- Connection and status events ---
+[17:07:23] Listening on 0.0.0.0:9123 (TCP acceptor)...
+[17:07:24] Incoming TCP connection from 127.0.0.1:62437
+[17:07:24] TCP read loop started.
+[17:07:27] Device data received outside READ: 23 byte(s) (ASCII).
+[17:07:28] Device data received outside READ: 23 byte(s) (ASCII).
+[17:07:29] Device data received outside READ: 23 byte(s) (ASCII).
+[17:07:30] Device data received outside READ: 23 byte(s) (ASCII).
+[17:07:31] Device data received outside READ: 23 byte(s) (ASCII).
+[17:07:32] Device data received outside READ: 23 byte(s) (ASCII).
+[17:07:33] Device data received outside READ: 23 byte(s) (ASCII).
+[17:07:34] Device data received outside READ: 23 byte(s) (ASCII).
+[17:07:35] Device data received outside READ: 23 byte(s) (ASCII).
+[17:07:36] Device data received outside READ: 23 byte(s) (ASCII).
+[17:07:37] Device data received outside READ: 23 byte(s) (ASCII).
+[17:07:38] Device data received outside READ: 23 byte(s) (ASCII).
+[17:07:39] Device data received outside READ: 23 byte(s) (ASCII).
+[17:07:40] Device data received outside READ: 23 byte(s) (ASCII).
+[17:07:41] Device data received outside READ: 23 byte(s) (ASCII).
+[17:07:41] WRITE: hi
+[17:07:42] Device data received outside READ: 23 byte(s) (ASCII).
+[17:07:43] Device data received outside READ: 23 byte(s) (ASCII).
+[17:07:44] Device data received outside READ: 23 byte(s) (ASCII).
+[17:07:45] Device data received outside READ: 23 byte(s) (ASCII).
+[17:07:46] Device data received outside READ: 23 byte(s) (ASCII).

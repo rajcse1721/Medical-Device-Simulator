@@ -40,7 +40,7 @@ python main.py
 ## Project structure
 
 ```
-astm_simulator/
+deviceconnect_simulator/
 ├── main.py                  ← Entry point
 ├── requirements.txt
 ├── core/
@@ -79,11 +79,32 @@ astm_simulator/
 11. Click **Download logs** to save a .txt session log
 12. Click **Clear logs** to reset the table/logs for a new session
 
+### Manual Send input
+- Use **Send** for one raw command or payload
+- Raw text and mixed ASCII/binary notation are sent as entered
+- Control tokens like `<CR>`, `<LF>`, `\r`, `\n`, `\04`, `\00`, and `\7f` are converted to real bytes
+- Existing device payload lines such as `*2A\04\r` remain supported; no conversion to another format is required
+- A single `.Transmit "..." & CR & LF` expression is accepted and converted to the same raw bytes
+- Full script flows with `.WaitForString` are not supported in the manual command box
+
 ### Send Session input
 - Leave the command box empty to send the built-in sample session
 - Or enter one ASTM record per line, without STX/ETX/checksum
+- Legacy ASTM script lines like `.Transmit STX & "record" & CR & ETX & "CS" & CR & LF` are accepted
+- Legacy script blocks starting with `.Transmit ENQ` and ending with `.Transmit EOT` are accepted
+- Record lines with trailing `& CR & ETX & "CS" & CR & LF` are also cleaned automatically
+- Clicking **Send** with a structured ASTM block auto-runs the same ASTM session flow
 - The app wraps each record as `STX + record + CR + ETX + CS + CR + LF`
 
+<<<<<<< Updated upstream
+=======
+### HL7 Send Session input
+- Paste one HL7 segment per line, or paste tokenized text using `<VT>`, `<CR>`, and optional `<FS>`
+- Payloads starting with `MSH|` are auto-detected as HL7
+- The app wraps the message as `VT + HL7 message + CR + FS + CR`
+- The app waits for an HL7 ACK message with `MSA|AA` or `MSA|CA`
+
+>>>>>>> Stashed changes
 ### Dummy device sender
 Run the dummy sender:
 

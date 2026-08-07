@@ -18,53 +18,59 @@ class ConfigTab(QWidget):
 
     def _build_ui(self):
         root = QVBoxLayout(self)
-        root.setContentsMargins(16, 16, 16, 16)
-        root.setSpacing(12)
+        root.setContentsMargins(20, 16, 20, 16)
+        root.setSpacing(14)
 
         # ── Connection row ──────────────────────────────────────────────────
         conn_row = QHBoxLayout()
-        conn_row.setSpacing(10)
+        conn_row.setSpacing(18)
 
         ip_col = QVBoxLayout()
-        ip_col.setSpacing(4)
+        ip_col.setSpacing(6)
         self.endpoint_label = QLabel("IP address")
         ip_col.addWidget(self.endpoint_label)
         self.ip_input = QLineEdit("192.168.1.100")
         self.ip_input.setPlaceholderText("192.168.1.100")
-        self.ip_input.setFixedHeight(32)
+        self.ip_input.setFixedHeight(36)
         ip_col.addWidget(self.ip_input)
 
         port_col = QVBoxLayout()
-        port_col.setSpacing(4)
+        port_col.setSpacing(6)
         self.port_label = QLabel("Port")
         port_col.addWidget(self.port_label)
         self.port_input = QSpinBox()
         self.port_input.setRange(1, 65535)
         self.port_input.setValue(4000)
-        self.port_input.setFixedHeight(32)
-        self.port_input.setFixedWidth(100)
+        self.port_input.setFixedHeight(36)
+        self.port_input.setFixedWidth(112)
         port_col.addWidget(self.port_input)
 
         mode_col = QVBoxLayout()
-        mode_col.setSpacing(4)
+        mode_col.setSpacing(6)
         mode_col.addWidget(QLabel("Mode"))
         self.mode_combo = QComboBox()
+<<<<<<< Updated upstream
         self.mode_combo.addItems(["Initiator (client)", "Acceptor (server)"])
         self.mode_combo.setFixedHeight(32)
+=======
+        self.mode_combo.addItems(["Acceptor (server)", "Initiator (client)"])
+        self.mode_combo.currentTextChanged.connect(self._sync_mode_endpoint)
+        self.mode_combo.setFixedHeight(36)
+>>>>>>> Stashed changes
         mode_col.addWidget(self.mode_combo)
 
         protocol_col = QVBoxLayout()
-        protocol_col.setSpacing(4)
+        protocol_col.setSpacing(6)
         protocol_col.addWidget(QLabel("Protocol mode"))
         self.protocol_combo = QComboBox()
         self.protocol_combo.addItems(["TCP", "UDP", "Serial", "REST"])
-        self.protocol_combo.setFixedHeight(32)
+        self.protocol_combo.setFixedHeight(36)
         self.protocol_combo.currentTextChanged.connect(self._sync_protocol_fields)
         protocol_col.addWidget(self.protocol_combo)
 
         self.conn_btn = QPushButton("Connect")
-        self.conn_btn.setFixedHeight(32)
-        self.conn_btn.setFixedWidth(110)
+        self.conn_btn.setFixedHeight(36)
+        self.conn_btn.setFixedWidth(124)
         self.conn_btn.setObjectName("primaryBtn")
 
         conn_row.addLayout(ip_col, 3)
@@ -79,9 +85,9 @@ class ConfigTab(QWidget):
         # ── Status bar ──────────────────────────────────────────────────────
         self.status_bar = QFrame()
         self.status_bar.setObjectName("statusBar")
-        self.status_bar.setFixedHeight(36)
+        self.status_bar.setFixedHeight(44)
         sb_layout = QHBoxLayout(self.status_bar)
-        sb_layout.setContentsMargins(12, 0, 12, 0)
+        sb_layout.setContentsMargins(14, 0, 14, 0)
 
         self.status_dot = QLabel("●")
         self.status_dot.setObjectName("dotDisconnected")

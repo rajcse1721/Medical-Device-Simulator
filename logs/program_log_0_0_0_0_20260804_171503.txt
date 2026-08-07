@@ -1,0 +1,557 @@
+==============================================
+  DeviceConnect Simulator — Program Log
+==============================================
+  Protocol : TCP
+  Device   : 0.0.0.0
+  Port     : 9124
+  Mode     : acceptor
+  Date     : 2026-08-04 17:15:06
+==============================================
+
+--- READ results ---
+READ step 1 — duration: 5 sec
+Device data received: 84 byte(s)
+Captured data:
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+----------------------------------------------
+READ step 3 — duration: 2 sec
+Device data received: 56 byte(s)
+Captured data:
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+----------------------------------------------
+READ step 5 — duration: 2 sec
+Device data received: 28 byte(s)
+Captured data:
+Dummy data from Dummy Device
+----------------------------------------------
+READ step 7 — duration: 5 sec
+Device data received: 112 byte(s)
+Captured data:
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+----------------------------------------------
+READ step 9 — duration: 10 sec
+Device data received: 280 byte(s)
+Captured data:
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+----------------------------------------------
+READ step 11 — duration: 10 sec
+Device data received: 280 byte(s)
+Captured data:
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+----------------------------------------------
+READ step 13 — duration: 10 sec
+Device data received: 280 byte(s)
+Captured data:
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+----------------------------------------------
+READ step 15 — duration: 10 sec
+Device data received: 280 byte(s)
+Captured data:
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+----------------------------------------------
+READ step 17 — duration: 10 sec
+Device data received: 280 byte(s)
+Captured data:
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+----------------------------------------------
+
+--- All data received from device (complete payloads) ---
+[41] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[42] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[43] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[45] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[46] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[48] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[49] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[51] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[52] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[53] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[54] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[55] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[56] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[58] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[59] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[60] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[61] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[62] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[63] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[64] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[65] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[66] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[67] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[69] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[70] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[71] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[72] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[73] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[74] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[75] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[76] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[77] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[78] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[80] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[81] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[82] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[83] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[84] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[85] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[86] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[87] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[88] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[89] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[91] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[92] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[93] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[94] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[95] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[96] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[97] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[98] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[99] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[100] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[102] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[103] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[104] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[105] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[106] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[107] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[108] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[109] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[110] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[111] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[112] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[113] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[114] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[115] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[116] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[117] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[118] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[119] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[120] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[121] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[122] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[123] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[124] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[125] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[126] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[127] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[128] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[129] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[130] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[131] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[132] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[133] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[134] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[135] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[136] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[137] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[138] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[139] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[140] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[141] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[142] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+[143] RECEIVED
+Dummy data from Dummy Device
+----------------------------------------------
+
+--- Sent to device (complete payloads) ---
+[44] WRITE
+Hello
+----------------------------------------------
+[47] WRITE
+how are you 
+----------------------------------------------
+[50] WRITE
+i am good
+----------------------------------------------
+[57] WRITE
+enq
+----------------------------------------------
+[68] WRITE
+h record
+----------------------------------------------
+[79] WRITE
+p record
+----------------------------------------------
+[90] WRITE
+o record
+----------------------------------------------
+[101] WRITE
+c record
+----------------------------------------------
+
+--- Connection and status events ---
+[17:12:53] Listening on 0.0.0.0:9124 (TCP acceptor)...
+[17:12:56] Incoming TCP connection from 127.0.0.1:54836
+[17:12:56] TCP read loop started.
+[17:13:01] Workflow started: 17 step(s).
+[17:13:01] READ step 1 started: collecting device data for 5 sec.
+[17:13:06] READ step 1 finished: 5 sec completed.
+[17:13:06] Data received during this READ:
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+[17:13:06] WRITE step 2: Hello
+[17:13:06] READ step 3 started: collecting device data for 2 sec.
+[17:13:08] READ step 3 finished: 2 sec completed.
+[17:13:08] Data received during this READ:
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+[17:13:08] WRITE step 4: how are you 
+[17:13:08] Device data received outside READ: 28 byte(s) (ASCII).
+[17:13:08] READ step 5 started: collecting device data for 2 sec.
+[17:13:10] READ step 5 finished: 2 sec completed.
+[17:13:10] Data received during this READ:
+Dummy data from Dummy Device
+[17:13:10] WRITE step 6: i am good
+[17:13:10] Device data received outside READ: 28 byte(s) (ASCII).
+[17:13:10] READ step 7 started: collecting device data for 5 sec.
+[17:13:15] READ step 7 finished: 5 sec completed.
+[17:13:15] Data received during this READ:
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+[17:13:15] WRITE step 8: enq
+[17:13:15] Device data received outside READ: 28 byte(s) (ASCII).
+[17:13:15] READ step 9 started: collecting device data for 10 sec.
+[17:13:25] READ step 9 finished: 10 sec completed.
+[17:13:25] Data received during this READ:
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+[17:13:25] WRITE step 10: h record
+[17:13:25] READ step 11 started: collecting device data for 10 sec.
+[17:13:35] READ step 11 finished: 10 sec completed.
+[17:13:35] Data received during this READ:
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+[17:13:35] WRITE step 12: p record
+[17:13:35] READ step 13 started: collecting device data for 10 sec.
+[17:13:45] READ step 13 finished: 10 sec completed.
+[17:13:45] Data received during this READ:
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+[17:13:45] WRITE step 14: o record
+[17:13:46] READ step 15 started: collecting device data for 10 sec.
+[17:13:56] READ step 15 finished: 10 sec completed.
+[17:13:56] Data received during this READ:
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+[17:13:56] WRITE step 16: c record
+[17:13:56] READ step 17 started: collecting device data for 10 sec.
+[17:14:06] READ step 17 finished: 10 sec completed.
+[17:14:06] Data received during this READ:
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+Dummy data from Dummy Device
+[17:14:06] Workflow finished.
+[17:14:06] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:07] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:08] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:09] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:10] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:11] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:12] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:13] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:14] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:15] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:16] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:17] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:18] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:19] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:20] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:21] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:22] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:23] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:24] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:25] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:26] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:27] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:28] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:29] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:30] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:31] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:32] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:33] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:34] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:35] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:36] Device data received outside READ: 28 byte(s) (ASCII).
+[17:14:37] Device data received outside READ: 28 byte(s) (ASCII).

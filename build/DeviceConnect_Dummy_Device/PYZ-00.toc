@@ -1,4 +1,4 @@
-('C:\\Drivers_Code_Base\\medical-device-simulator\\astm_simulator\\build\\DeviceConnect_Dummy_Device\\PYZ-00.pyz',
+('C:\\Drivers_Code_Base\\medical-device-simulator\\deviceconnect_simulator\\build\\DeviceConnect_Dummy_Device\\PYZ-00.pyz',
  [('PyQt6',
    'C:\\Users\\Rajesh '
    'Singh\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\site-packages\\PyQt6\\__init__.py',
